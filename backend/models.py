@@ -10,7 +10,7 @@ SegmentMode = Literal["mirror", "custom", "normalized"]
 SourceType = Literal["curated", "url", "json", "wled_preset", "manual"]
 RuleType = Literal["date", "date_range", "day_of_week", "holiday", "default"]
 TriggerType = Literal["fixed_time", "sunset", "sunrise"]
-FeedType = Literal["google_calendar", "holiday_ics"]
+FeedType = Literal["google_calendar", "holiday_ics", "google_oauth"]
 
 
 class SegmentSpec(BaseModel):
@@ -108,6 +108,8 @@ class ScheduleRuleRecord(ScheduleRuleCreate):
 
     id: int
     effect_name: str | None = None
+    google_event_id: str | None = None
+    google_calendar_id: str | None = None
     created_at: str
 
 
@@ -116,10 +118,50 @@ class FeedCreate(BaseModel):
 
     name: str = Field(..., min_length=1, max_length=120)
     feed_type: FeedType = "google_calendar"
-    url: str = Field(..., min_length=8)
+    url: str = Field(default="", max_length=2048)
     sync_interval_minutes: int = Field(default=30, ge=5, le=1440)
     auto_map_keywords: dict[str, int] = Field(default_factory=dict)
+    match_titles_directly: bool = False
+    google_calendar_id: str | None = None
+    two_way_sync: bool = False
     enabled: bool = True
+
+
+class FeedUpdate(BaseModel):
+    """Partial update payload for an existing calendar feed."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    url: str | None = Field(default=None, max_length=2048)
+    sync_interval_minutes: int | None = Field(default=None, ge=5, le=1440)
+    auto_map_keywords: dict[str, int] | None = None
+    match_titles_directly: bool | None = None
+    two_way_sync: bool | None = None
+    enabled: bool | None = None
+
+
+class FeedKeywordMapRequest(BaseModel):
+    """Quick-map an event title or keyword to a saved effect on a feed."""
+
+    keyword: str = Field(..., min_length=1, max_length=200)
+    effect_id: int
+
+
+class GoogleOAuthConfigUpdate(BaseModel):
+    """Save Google Cloud OAuth 2.0 client credentials."""
+
+    client_id: str = Field(..., min_length=1)
+    client_secret: str = Field(default="")
+    redirect_uri: str = Field(default="")
+
+
+class GoogleCalendarConnectRequest(BaseModel):
+    """Connect a Google Calendar from the user's OAuth account as a synced feed."""
+
+    google_calendar_id: str = Field(..., min_length=1)
+    name: str = Field(..., min_length=1, max_length=120)
+    sync_interval_minutes: int = Field(default=5, ge=5, le=1440)
+    match_titles_directly: bool = True
+    two_way_sync: bool = False
 
 
 class FeedRecord(FeedCreate):
@@ -165,6 +207,6 @@ class ControllerSettingsUpdate(BaseModel):
     """Update controller host or geo coordinates."""
 
     host: str | None = None
-    latitude: float | None = None
-    longitude: float | None = None
+    latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
+    longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
     timezone: str | None = None

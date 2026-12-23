@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-import httpx
 import recurring_ical_events
 from icalendar import Calendar
 
-from backend.config import settings
+from backend.importers.safe_http import safe_fetch_text
 
 TAG_PATTERN = re.compile(r"(?:\[wled:\s*([^\]]+)\]|#wled:([A-Za-z0-9 _-]+))", re.IGNORECASE)
 
@@ -29,13 +29,19 @@ DEFAULT_KEYWORD_MAP = {
 }
 
 
+def _normalize_label(text: str) -> str:
+    """Normalize an event or effect title for loose matching."""
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
 def match_event_to_effect(
     summary: str,
     description: str,
     effects: list[dict[str, Any]],
     keyword_overrides: dict[str, int] | None = None,
+    match_titles_directly: bool = False,
 ) -> tuple[int | None, str | None]:
-    """Match an ICS event to a saved effect via explicit [wled: ...] tag or keyword rules."""
+    """Match a calendar event to a saved effect via tag, keyword, direct title, or holiday rules."""
     combined_text = f"{summary}\n{description}"
 
     # 1. Explicit [wled: Effect Name] or #wled:EffectName tag
@@ -48,16 +54,66 @@ def match_event_to_effect(
         for eff in effects:
             if target and target in eff["name"].lower():
                 return eff["id"], f"tag:{target}"
+        norm_target = _normalize_label(target)
+        if norm_target:
+            best_eff: dict[str, Any] | None = None
+            best_score = 0.0
+            for eff in effects:
+                score = difflib.SequenceMatcher(None, norm_target, _normalize_label(eff["name"])).ratio()
+                if score > best_score:
+                    best_score = score
+                    best_eff = eff
+            if best_eff and best_score >= 0.72:
+                return best_eff["id"], f"tag:{target}"
 
     lower_text = combined_text.lower()
 
     # 2. User-configured feed keyword overrides
     if keyword_overrides:
-        for kw, eff_id in keyword_overrides.items():
-            if kw.strip().lower() in lower_text:
+        valid_ids = {eff["id"] for eff in effects}
+        # Match longer / more specific keywords first
+        for kw, eff_id in sorted(keyword_overrides.items(), key=lambda kv: len(kv[0]), reverse=True):
+            cleaned_kw = kw.strip().lower()
+            if cleaned_kw and eff_id in valid_ids and cleaned_kw in lower_text:
                 return eff_id, f"keyword:{kw}"
 
-    # 3. Built-in holiday / celebration keyword matching against saved effects
+    # 3. Direct event title matching ("Dedicated WLED Calendar" mode)
+    if match_titles_directly and summary.strip():
+        norm_summary = _normalize_label(summary)
+        if norm_summary:
+            # 3a. Exact normalized title match
+            for eff in effects:
+                if _normalize_label(eff["name"]) == norm_summary:
+                    return eff["id"], f"title:{eff['name']}"
+
+            # 3b. Substring match (prefer longest effect name match)
+            substr_candidates: list[tuple[int, dict[str, Any]]] = []
+            for eff in effects:
+                norm_eff = _normalize_label(eff["name"])
+                if not norm_eff:
+                    continue
+                if norm_eff in norm_summary or (len(norm_summary) >= 4 and norm_summary in norm_eff):
+                    substr_candidates.append((len(norm_eff), eff))
+            if substr_candidates:
+                substr_candidates.sort(key=lambda item: item[0], reverse=True)
+                winner = substr_candidates[0][1]
+                return winner["id"], f"title:{winner['name']}"
+
+            # 3c. Fuzzy similarity match
+            best_eff = None
+            best_ratio = 0.0
+            for eff in effects:
+                norm_eff = _normalize_label(eff["name"])
+                if not norm_eff:
+                    continue
+                ratio = difflib.SequenceMatcher(None, norm_summary, norm_eff).ratio()
+                if ratio > best_ratio:
+                    best_ratio = ratio
+                    best_eff = eff
+            if best_eff and best_ratio >= 0.74:
+                return best_eff["id"], f"title_fuzzy:{best_eff['name']}"
+
+    # 4. Built-in holiday / celebration keyword matching against saved effects
     for trigger_kw, effect_needles in DEFAULT_KEYWORD_MAP.items():
         if trigger_kw in lower_text:
             for eff in effects:
@@ -76,6 +132,7 @@ def parse_ics_events(
     keyword_overrides: dict[str, int] | None = None,
     window_days_back: int = 30,
     window_days_forward: int = 365,
+    match_titles_directly: bool = False,
 ) -> list[dict[str, Any]]:
     """Parse an ICS string (expanding recurring events) into normalized event dicts."""
     cal = Calendar.from_ical(ics_text)
@@ -118,6 +175,7 @@ def parse_ics_events(
             description=description,
             effects=effects,
             keyword_overrides=keyword_overrides,
+            match_titles_directly=match_titles_directly,
         )
 
         parsed.append(
@@ -141,16 +199,15 @@ async def fetch_and_parse_ics(
     tz_name: str,
     effects: list[dict[str, Any]],
     keyword_overrides: dict[str, int] | None = None,
+    match_titles_directly: bool = False,
 ) -> list[dict[str, Any]]:
     """Download an ICS / Google Calendar Secret iCal URL and parse events."""
-    async with httpx.AsyncClient(timeout=settings.http_timeout, follow_redirects=True) as client:
-        resp = await client.get(url.strip())
-        resp.raise_for_status()
-        ics_text = resp.text
+    ics_text = await safe_fetch_text(url.strip())
 
     return parse_ics_events(
         ics_text=ics_text,
         tz_name=tz_name,
         effects=effects,
         keyword_overrides=keyword_overrides,
+        match_titles_directly=match_titles_directly,
     )
