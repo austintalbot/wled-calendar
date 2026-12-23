@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
@@ -94,14 +95,19 @@ async def get_controller_presets() -> dict[str, Any]:
 async def update_controller_settings(body: ControllerSettingsUpdate) -> dict[str, Any]:
     """Update controller host, coordinates, or timezone."""
     profile = get_controller_profile()
+    if body.timezone is not None:
+        tz_name = body.timezone.strip()
+        try:
+            ZoneInfo(tz_name)
+        except (ZoneInfoNotFoundError, ValueError, KeyError) as exc:
+            raise HTTPException(status_code=422, detail=f"Invalid IANA timezone: {tz_name!r}") from exc
+        profile.timezone = tz_name
     if body.host is not None:
         profile.host = body.host.strip()
     if body.latitude is not None:
         profile.latitude = body.latitude
     if body.longitude is not None:
         profile.longitude = body.longitude
-    if body.timezone is not None:
-        profile.timezone = body.timezone.strip()
     saved = save_controller_profile(profile)
     reconfigure_scheduler()
     return {"profile": saved.model_dump()}

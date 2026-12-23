@@ -6,9 +6,7 @@ import json
 import re
 from typing import Any
 
-import httpx
-
-from backend.config import settings
+from backend.importers.safe_http import safe_fetch_text
 from backend.models import ControllerProfile
 from backend.wled_client import adapt_payload_to_controller, extract_preview_colors
 
@@ -134,10 +132,8 @@ def parse_wled_json_presets(
 async def _discover_github_repo_json_urls(owner: str, repo: str) -> list[str]:
     """Find WLED preset .json files inside a GitHub repository."""
     api_url = f"https://api.github.com/repos/{owner}/{repo}/git/trees/HEAD?recursive=1"
-    async with httpx.AsyncClient(timeout=settings.http_timeout, follow_redirects=True) as client:
-        resp = await client.get(api_url, headers={"Accept": "application/vnd.github+json"})
-        resp.raise_for_status()
-        tree = resp.json().get("tree", [])
+    raw_json = await safe_fetch_text(api_url, headers={"Accept": "application/vnd.github+json"})
+    tree = json.loads(raw_json).get("tree", [])
 
     json_paths = [
         item["path"]
@@ -157,25 +153,20 @@ async def fetch_presets_from_url(url: str, profile: ControllerProfile) -> tuple[
         owner, repo = repo_match.groups()
         candidate_urls = await _discover_github_repo_json_urls(owner, repo)
         all_presets: list[dict[str, Any]] = []
-        async with httpx.AsyncClient(timeout=settings.http_timeout, follow_redirects=True) as client:
-            for raw_candidate in candidate_urls:
-                try:
-                    resp = await client.get(raw_candidate)
-                    resp.raise_for_status()
-                    parsed = parse_wled_json_presets(resp.text, profile)
-                    for item in parsed:
-                        item["key"] = f"{raw_candidate.rsplit('/', 1)[-1]}:{item['key']}"
-                    all_presets.extend(parsed)
-                except Exception:
-                    continue
+        for raw_candidate in candidate_urls:
+            try:
+                text = await safe_fetch_text(raw_candidate)
+                parsed = parse_wled_json_presets(text, profile)
+                for item in parsed:
+                    item["key"] = f"{raw_candidate.rsplit('/', 1)[-1]}:{item['key']}"
+                all_presets.extend(parsed)
+            except Exception:
+                continue
         if not all_presets:
             raise ValueError(f"No valid WLED preset JSON files found in repository {owner}/{repo}.")
         return cleaned, all_presets
 
     raw_url = rewrite_to_raw_url(url)
-    async with httpx.AsyncClient(timeout=settings.http_timeout, follow_redirects=True) as client:
-        resp = await client.get(raw_url)
-        resp.raise_for_status()
-        text = resp.text
+    text = await safe_fetch_text(raw_url)
 
     return raw_url, parse_wled_json_presets(text, profile)

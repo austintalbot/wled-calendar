@@ -6,7 +6,7 @@ import json
 import logging
 from datetime import date, datetime, time, timedelta, timezone
 from typing import Any
-from zoneinfo import ZoneInfo
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
@@ -14,15 +14,19 @@ from apscheduler.triggers.date import DateTrigger
 from astral import LocationInfo
 from astral.sun import sun
 
+from backend.config import settings
+
 from backend.db import (
     get_conn,
     get_controller_profile,
     log_execution,
     row_to_effect,
+    row_to_feed,
     row_to_rule,
     utc_now_iso,
 )
-from backend.importers.ics_importer import fetch_and_parse_ics
+from backend.google_calendar import fetch_google_calendar_events
+from backend.importers.ics_importer import fetch_and_parse_ics, match_event_to_effect
 from backend.models import CalendarEventRecord, ControllerProfile, DayScheduleSummary
 from backend.wled_client import adapt_payload_to_controller, apply_state
 
@@ -31,13 +35,26 @@ logger = logging.getLogger(__name__)
 _scheduler: AsyncIOScheduler | None = None
 
 
+def _safe_zoneinfo(tz_name: str | None) -> ZoneInfo:
+    """Resolve an IANA timezone name with safe fallback to settings.timezone / UTC."""
+    candidate = (tz_name or "").strip() or settings.timezone
+    try:
+        return ZoneInfo(candidate)
+    except (ZoneInfoNotFoundError, ValueError, KeyError):
+        logger.warning("Invalid timezone %r configured; falling back to %s", tz_name, settings.timezone)
+        try:
+            return ZoneInfo(settings.timezone)
+        except (ZoneInfoNotFoundError, ValueError, KeyError):
+            return ZoneInfo("UTC")
+
+
 def get_sun_times(target_date: date, profile: ControllerProfile) -> tuple[datetime, datetime]:
     """Compute local sunrise and sunset datetimes for target_date using controller coordinates."""
-    tz = ZoneInfo(profile.timezone)
+    tz = _safe_zoneinfo(profile.timezone)
     loc = LocationInfo(
         name=profile.name,
         region="Local",
-        timezone=profile.timezone,
+        timezone=tz.key,
         latitude=profile.latitude,
         longitude=profile.longitude,
     )
@@ -53,7 +70,7 @@ def compute_trigger_datetime(
     profile: ControllerProfile,
 ) -> datetime:
     """Resolve a rule's trigger_type into an exact local datetime for target_date."""
-    tz = ZoneInfo(profile.timezone)
+    tz = _safe_zoneinfo(profile.timezone)
     if trigger_type == "fixed_time" and trigger_time:
         hh, mm = (int(p) for p in trigger_time.split(":")[:2])
         base_dt = datetime.combine(target_date, time(hh, mm), tzinfo=tz)
@@ -96,7 +113,7 @@ def resolve_day_schedule(
 ) -> DayScheduleSummary:
     """Resolve the active baseline effect and timed calendar events for a specific date."""
     profile = profile or get_controller_profile()
-    tz = ZoneInfo(profile.timezone)
+    tz = _safe_zoneinfo(profile.timezone)
     day_start = datetime.combine(target_date, time.min, tzinfo=tz)
     day_end = day_start + timedelta(days=1)
 
@@ -236,14 +253,78 @@ async def execute_effect_job(
         log_execution(scheduled_for, effect_id, effect["name"], trigger_source, "error", str(exc))
 
 
+async def sync_single_feed(
+    feed: dict[str, Any],
+    profile: ControllerProfile,
+    effects: list[dict[str, Any]],
+) -> tuple[int, int]:
+    """Fetch, parse, and persist events for a single ICS or Google OAuth feed."""
+    keyword_map = feed.get("auto_map_keywords") or {}
+    match_titles = bool(feed.get("match_titles_directly", False))
+
+    if feed["feed_type"] == "google_oauth":
+        if not feed.get("google_calendar_id"):
+            raise ValueError("Google OAuth feed is missing google_calendar_id")
+        events = await fetch_google_calendar_events(
+            calendar_id=feed["google_calendar_id"],
+            tz_name=profile.timezone,
+            effects=effects,
+            keyword_overrides=keyword_map,
+            match_titles_directly=match_titles,
+        )
+    else:
+        events = await fetch_and_parse_ics(
+            url=feed["url"],
+            tz_name=profile.timezone,
+            effects=effects,
+            keyword_overrides=keyword_map,
+            match_titles_directly=match_titles,
+        )
+
+    count = replace_feed_events(feed["id"], events)
+    matched = sum(1 for e in events if e["matched_effect_id"])
+    return count, matched
+
+
+def rematch_feed_events(feed_id: int) -> tuple[int, int]:
+    """Re-run effect matching on cached events for a feed without re-downloading."""
+    with get_conn() as conn:
+        feed_row = conn.execute("SELECT * FROM ics_feeds WHERE id = ?", (feed_id,)).fetchone()
+        if not feed_row:
+            return 0, 0
+        feed = row_to_feed(feed_row)
+        effects = [row_to_effect(r) for r in conn.execute("SELECT * FROM effects").fetchall()]
+        event_rows = conn.execute("SELECT id, summary, description FROM calendar_events WHERE feed_id = ?", (feed_id,)).fetchall()
+
+        matched_count = 0
+        for ev in event_rows:
+            matched_id, match_source = match_event_to_effect(
+                summary=ev["summary"],
+                description=ev["description"],
+                effects=effects,
+                keyword_overrides=feed["auto_map_keywords"],
+                match_titles_directly=feed["match_titles_directly"],
+            )
+            if matched_id is not None:
+                matched_count += 1
+            conn.execute(
+                "UPDATE calendar_events SET matched_effect_id = ?, match_source = ? WHERE id = ?",
+                (matched_id, match_source, ev["id"]),
+            )
+    refresh_daily_jobs()
+    return len(event_rows), matched_count
+
+
 async def sync_due_feeds() -> None:
     """Background task to refresh enabled ICS / Google Calendar feeds when due."""
     profile = get_controller_profile()
     with get_conn() as conn:
-        feeds = conn.execute("SELECT * FROM ics_feeds WHERE enabled = 1").fetchall()
+        feed_rows = conn.execute("SELECT * FROM ics_feeds WHERE enabled = 1").fetchall()
+        feeds = [row_to_feed(r) for r in feed_rows]
         effects = [row_to_effect(r) for r in conn.execute("SELECT * FROM effects").fetchall()]
 
     now = datetime.now(timezone.utc)
+    synced_any = False
     for feed in feeds:
         last_synced = feed["last_synced_at"]
         interval = int(feed["sync_interval_minutes"] or 30)
@@ -259,16 +340,12 @@ async def sync_due_feeds() -> None:
             except ValueError:
                 pass
         try:
-            keyword_map = json.loads(feed["auto_map_keywords_json"] or "{}")
-            events = await fetch_and_parse_ics(
-                url=feed["url"],
-                tz_name=profile.timezone,
-                effects=effects,
-                keyword_overrides=keyword_map,
-            )
-            replace_feed_events(feed["id"], events)
+            await sync_single_feed(feed, profile, effects)
+            synced_any = True
         except Exception:
             logger.exception("Failed periodic sync for feed %s", feed["name"])
+    if synced_any:
+        refresh_daily_jobs()
 
 
 def replace_feed_events(feed_id: int, events: list[dict[str, Any]]) -> int:
@@ -312,10 +389,18 @@ def refresh_daily_jobs() -> None:
             job.remove()
 
     profile = get_controller_profile()
-    tz = ZoneInfo(profile.timezone)
+    tz = _safe_zoneinfo(profile.timezone)
     now = datetime.now(tz)
     today = now.date()
     summary = resolve_day_schedule(today, profile)
+
+    matched_timed: list[tuple[CalendarEventRecord, datetime, datetime]] = []
+    for ev in summary.timed_events:
+        if ev.matched_effect_id is None:
+            continue
+        start_dt = datetime.fromisoformat(ev.start_dt)
+        end_dt = datetime.fromisoformat(ev.end_dt)
+        matched_timed.append((ev, start_dt, end_dt))
 
     baseline_trigger_dt: datetime | None = None
     if summary.effect_id and summary.trigger_time_resolved:
@@ -344,7 +429,8 @@ def refresh_daily_jobs() -> None:
             top_rule["offset_minutes"] if top_rule else 0,
             profile,
         )
-        if baseline_trigger_dt > now:
+        covered_by_timed = any(start_dt <= baseline_trigger_dt < end_dt for _, start_dt, end_dt in matched_timed)
+        if baseline_trigger_dt > now and not covered_by_timed:
             _scheduler.add_job(
                 execute_effect_job,
                 trigger=DateTrigger(run_date=baseline_trigger_dt),
@@ -359,11 +445,7 @@ def refresh_daily_jobs() -> None:
             )
 
     # Schedule timed Google Calendar events
-    for ev in summary.timed_events:
-        if ev.matched_effect_id is None:
-            continue
-        start_dt = datetime.fromisoformat(ev.start_dt)
-        end_dt = datetime.fromisoformat(ev.end_dt)
+    for ev, start_dt, end_dt in matched_timed:
         if start_dt > now:
             _scheduler.add_job(
                 execute_effect_job,
@@ -372,12 +454,7 @@ def refresh_daily_jobs() -> None:
                 args=[ev.matched_effect_id, f"gcal:{ev.summary}", start_dt.isoformat()],
                 replace_existing=True,
             )
-        if (
-            summary.effect_id
-            and end_dt > now
-            and end_dt.date() == today
-            and (baseline_trigger_dt is None or end_dt >= baseline_trigger_dt)
-        ):
+        if summary.effect_id and end_dt > now and end_dt.date() == today:
             _scheduler.add_job(
                 execute_effect_job,
                 trigger=DateTrigger(run_date=end_dt),
@@ -397,7 +474,7 @@ def _register_system_jobs(sched: AsyncIOScheduler, tz: ZoneInfo) -> None:
     )
     sched.add_job(
         sync_due_feeds,
-        trigger=CronTrigger(minute="*/15", timezone=tz),
+        trigger=CronTrigger(minute="*/5", timezone=tz),
         id="system_feed_sync",
         replace_existing=True,
     )
@@ -406,7 +483,7 @@ def _register_system_jobs(sched: AsyncIOScheduler, tz: ZoneInfo) -> None:
 def reconfigure_scheduler() -> None:
     """Re-register system jobs in the current controller timezone and refresh today's jobs."""
     if _scheduler is not None:
-        tz = ZoneInfo(get_controller_profile().timezone)
+        tz = _safe_zoneinfo(get_controller_profile().timezone)
         _register_system_jobs(_scheduler, tz)
     refresh_daily_jobs()
 
@@ -415,7 +492,7 @@ def start_scheduler() -> AsyncIOScheduler:
     """Initialize and start APScheduler with midnight refresh and periodic feed sync."""
     global _scheduler
     if _scheduler is None:
-        tz = ZoneInfo(get_controller_profile().timezone)
+        tz = _safe_zoneinfo(get_controller_profile().timezone)
         _scheduler = AsyncIOScheduler(timezone=tz)
         _register_system_jobs(_scheduler, tz)
         _scheduler.start()
@@ -427,5 +504,6 @@ def stop_scheduler() -> None:
     """Shut down APScheduler cleanly."""
     global _scheduler
     if _scheduler is not None:
-        _scheduler.shutdown(wait=False)
+        if _scheduler.running:
+            _scheduler.shutdown(wait=False)
         _scheduler = None
