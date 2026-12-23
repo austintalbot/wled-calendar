@@ -9,7 +9,7 @@ from typing import Any
 import httpx
 
 from backend.config import settings
-from backend.db import get_controller_profile, save_controller_profile, utc_now_iso
+from backend.db import get_controller_profile, list_controllers, save_controller_profile, utc_now_iso
 from backend.models import ControllerProfile, SegmentSpec
 
 SEGMENT_ALLOWED_KEYS = {
@@ -184,9 +184,12 @@ def adapt_payload_to_controller(
     return adapted
 
 
-async def sync_controller_profile(host: str | None = None) -> ControllerProfile:
+async def sync_controller_profile(
+    host: str | None = None,
+    controller_id: int | None = None,
+) -> ControllerProfile:
     """Query /json/info, /json/cfg, /json/eff, and /json/pal from WLED and persist."""
-    current = get_controller_profile()
+    current = get_controller_profile(controller_id)
     target_host = host or current.host
     base = _base_url(target_host)
 
@@ -283,6 +286,7 @@ async def sync_controller_profile(host: str | None = None) -> ControllerProfile:
     lon = float(ntp.get("ln", current.longitude) or current.longitude)
 
     updated = ControllerProfile(
+        id=current.id,
         host=target_host,
         name=info.get("name", current.name),
         version=info.get("ver", current.version),
@@ -297,14 +301,45 @@ async def sync_controller_profile(host: str | None = None) -> ControllerProfile:
         fx_data=fx_data,
         palettes=palettes if isinstance(palettes, list) else current.palettes,
         palette_colors=palette_colors,
+        enabled=current.enabled,
+        is_default=current.is_default,
         last_synced_at=utc_now_iso(),
     )
     return save_controller_profile(updated)
 
 
-async def fetch_live_state(host: str | None = None) -> dict[str, Any]:
+async def sync_all_controllers() -> list[dict[str, Any]]:
+    """Concurrently sync all enabled controllers without failing on unreachable ones."""
+    controllers = list_controllers(enabled_only=True)
+
+    async def _sync_one(ctrl: ControllerProfile) -> dict[str, Any]:
+        try:
+            updated = await sync_controller_profile(host=ctrl.host, controller_id=ctrl.id)
+            return {
+                "controller_id": ctrl.id,
+                "name": updated.name,
+                "host": updated.host,
+                "ok": True,
+                "profile": updated.model_dump(),
+            }
+        except Exception as exc:
+            return {
+                "controller_id": ctrl.id,
+                "name": ctrl.name,
+                "host": ctrl.host,
+                "ok": False,
+                "error": str(exc),
+            }
+
+    return list(await asyncio.gather(*(_sync_one(c) for c in controllers)))
+
+
+async def fetch_live_state(
+    host: str | None = None,
+    controller_id: int | None = None,
+) -> dict[str, Any]:
     """Fetch live /json/state and /json/info from WLED."""
-    profile = get_controller_profile()
+    profile = get_controller_profile(controller_id)
     base = _base_url(host or profile.host)
     async with httpx.AsyncClient(timeout=settings.http_timeout) as client:
         state_resp, info_resp = await asyncio.gather(
@@ -316,9 +351,12 @@ async def fetch_live_state(host: str | None = None) -> dict[str, Any]:
         return {"state": state_resp.json(), "info": info_resp.json()}
 
 
-async def fetch_controller_presets(host: str | None = None) -> list[dict[str, Any]]:
+async def fetch_controller_presets(
+    host: str | None = None,
+    controller_id: int | None = None,
+) -> list[dict[str, Any]]:
     """Fetch saved presets from WLED /presets.json."""
-    profile = get_controller_profile()
+    profile = get_controller_profile(controller_id)
     base = _base_url(host or profile.host)
     async with httpx.AsyncClient(timeout=settings.http_timeout) as client:
         resp = await client.get(f"{base}/presets.json")
@@ -355,6 +393,50 @@ async def apply_state(payload: dict[str, Any], host: str | None = None) -> dict[
         resp = await client.post(f"{base}/json/state", json=payload)
         resp.raise_for_status()
         return resp.json()
+
+
+async def apply_payload_to_controllers(
+    raw_payload: dict[str, Any],
+    segment_mode: str = "mirror",
+    brightness_override: int | None = None,
+    controller_ids: list[int] | None = None,
+) -> list[dict[str, Any]]:
+    """Adapt raw_payload to each target controller's profile and apply concurrently."""
+    if controller_ids:
+        targets = [get_controller_profile(cid) for cid in controller_ids]
+    else:
+        targets = list_controllers(enabled_only=True) or [get_controller_profile()]
+
+    async def _apply_one(ctrl: ControllerProfile) -> dict[str, Any]:
+        adapted = adapt_payload_to_controller(
+            raw_payload,
+            ctrl,
+            segment_mode=segment_mode,
+            brightness_override=brightness_override,
+        )
+        try:
+            res = await apply_state(adapted, host=ctrl.host)
+            return {
+                "controller_id": ctrl.id,
+                "name": ctrl.name,
+                "host": ctrl.host,
+                "ok": True,
+                "error": None,
+                "applied_payload": adapted,
+                "wled_response": res,
+            }
+        except Exception as exc:
+            return {
+                "controller_id": ctrl.id,
+                "name": ctrl.name,
+                "host": ctrl.host,
+                "ok": False,
+                "error": str(exc),
+                "applied_payload": adapted,
+                "wled_response": None,
+            }
+
+    return list(await asyncio.gather(*(_apply_one(c) for c in targets)))
 
 
 async def save_preset_to_controller(

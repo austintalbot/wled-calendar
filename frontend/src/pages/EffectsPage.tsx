@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Eye, Play, Plus, Search, Sliders, Trash2, UploadCloud } from "lucide-react";
-import { api, ControllerProfile, EffectRecord } from "../api";
+import { CalendarPlus, Eye, Play, Plus, Search, Sliders, Trash2, UploadCloud } from "lucide-react";
+import { api, buildGoogleCalendarTemplateUrl, ControllerProfile, EffectRecord } from "../api";
 import { SegmentSimulator } from "../components/SegmentSimulator";
 import { matchesThemeFilter, ThemeFilterBar } from "../components/ThemeFilterBar";
 import { WledEffectEditorModal } from "../components/WledEffectEditorModal";
@@ -9,12 +9,14 @@ import { paletteToCssGradient } from "../utils/wledFxEngine";
 interface Props {
   effects: EffectRecord[];
   profile: ControllerProfile | null;
+  controllers: ControllerProfile[];
+  selectedControllerId: number | null;
   onRefresh: () => void;
 }
 
 const PAGE_SIZE = 24;
 
-export function EffectsPage({ effects, profile, onRefresh }: Props) {
+export function EffectsPage({ effects, profile, controllers, selectedControllerId, onRefresh }: Props) {
   const [query, setQuery] = useState("");
   const [sourceFilter, setSourceFilter] = useState<string>("all");
   const [themeFilter, setThemeFilter] = useState<string>("all");
@@ -25,6 +27,7 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
   const [ctrlPresets, setCtrlPresets] = useState<any[]>([]);
   const [saveSlot, setSaveSlot] = useState<number>(1);
   const [saveName, setSaveName] = useState<string>("");
+  const [targetScope, setTargetScope] = useState<"active" | "all" | number>("active");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,8 +52,16 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
 
   const handleTest = async (id: number) => {
     try {
-      await api.applyEffectNow(id);
-      setStatusMsg("Sent effect to WLED controller!");
+      if (targetScope === "all") {
+        const res = await api.applyEffectNow(id, undefined, { allControllers: true });
+        const okCount = res.results ? res.results.filter((r) => r.ok).length : 1;
+        const total = res.results ? res.results.length : 1;
+        setStatusMsg(`Sent effect to ${okCount}/${total} controllers!`);
+      } else {
+        const cid = targetScope === "active" ? selectedControllerId : targetScope;
+        await api.applyEffectNow(id, undefined, { controllerId: cid });
+        setStatusMsg("Sent effect to WLED controller!");
+      }
     } catch (e: any) {
       setStatusMsg(`Error: ${e.message}`);
     }
@@ -108,7 +119,7 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
     setSavingEffect(eff);
     setSaveName(eff.name.slice(0, 32));
     try {
-      const res = await api.getControllerPresets();
+      const res = await api.getControllerPresets(selectedControllerId);
       setCtrlPresets(res.presets);
       const used = new Set(res.presets.map((p) => Number(p.key)));
       let nextFree = 1;
@@ -123,7 +134,7 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
   const handleSaveToWled = async () => {
     if (!savingEffect) return;
     try {
-      const res = await api.savePresetToController(savingEffect.id, saveSlot, saveName);
+      const res = await api.savePresetToController(savingEffect.id, saveSlot, saveName, selectedControllerId);
       setStatusMsg(`Saved "${res.name}" to WLED slot #${res.slot_id}!`);
       setSavingEffect(null);
     } catch (e: any) {
@@ -176,6 +187,25 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
         </div>
         <div className="flex items-center gap-3">
           {statusMsg && <span className="text-xs text-sky-300">{statusMsg}</span>}
+          {controllers.length > 1 && (
+            <select
+              aria-label="Apply Target Controller"
+              value={targetScope}
+              onChange={(e) => {
+                const v = e.target.value;
+                setTargetScope(v === "active" || v === "all" ? v : Number(v));
+              }}
+              className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200"
+            >
+              <option value="active">Target: {profile?.name || "Active"}</option>
+              <option value="all">Target: All Enabled ({controllers.filter((c) => c.enabled).length})</option>
+              {controllers.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.host})
+                </option>
+              ))}
+            </select>
+          )}
           <button
             onClick={openNewEffect}
             className="flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
@@ -270,6 +300,16 @@ export function EffectsPage({ effects, profile, onRefresh }: Props) {
                   >
                     <Sliders className="h-3.5 w-3.5" /> Edit
                   </button>
+                  <a
+                    href={buildGoogleCalendarTemplateUrl(eff.name)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-sky-300"
+                    aria-label={`Schedule ${eff.name} in Google Calendar`}
+                    title="Schedule in Google Calendar"
+                  >
+                    <CalendarPlus className="h-3.5 w-3.5" />
+                  </a>
                   <button
                     onClick={() => openSaveToWled(eff)}
                     className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-emerald-300"

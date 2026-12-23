@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { CalendarPlus, Check, Code, Cpu, Download, Eye, Globe, RefreshCw, Sparkles, Trash2 } from "lucide-react";
-import { api, ControllerProfile, FeedRecord } from "../api";
+import { api, ControllerProfile, EffectRecord } from "../api";
+import { GoogleCalendarPanel } from "../components/GoogleCalendarPanel";
 import { SegmentSimulator } from "../components/SegmentSimulator";
 import { matchesThemeFilter, ThemeFilterBar } from "../components/ThemeFilterBar";
 
 interface Props {
   profile: ControllerProfile | null;
+  effects: EffectRecord[];
   onImported: () => void;
 }
 
@@ -35,7 +37,7 @@ function parsePreviewFromJson(raw: string): Record<string, any> | null {
 
 type TabKey = "curated" | "url" | "json" | "controller" | "feeds";
 
-export function ImportPage({ profile, onImported }: Props) {
+export function ImportPage({ profile, effects, onImported }: Props) {
   const [tab, setTab] = useState<TabKey>("curated");
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -53,11 +55,6 @@ export function ImportPage({ profile, onImported }: Props) {
   const [jsonSegMode, setJsonSegMode] = useState<"mirror" | "custom" | "normalized">("mirror");
   // Controller presets state
   const [ctrlPresets, setCtrlPresets] = useState<any[]>([]);
-  // Feeds state
-  const [feeds, setFeeds] = useState<FeedRecord[]>([]);
-  const [feedName, setFeedName] = useState("My Google Calendar");
-  const [feedType, setFeedType] = useState<"google_calendar" | "holiday_ics">("google_calendar");
-  const [feedUrl, setFeedUrl] = useState("");
   const [previewTarget, setPreviewTarget] = useState<PreviewTarget | null>(null);
 
   const jsonPreviewPayload = useMemo(() => parsePreviewFromJson(rawJson), [rawJson]);
@@ -76,7 +73,6 @@ export function ImportPage({ profile, onImported }: Props) {
         }
       })
       .catch(console.error);
-    api.listFeeds().then((r) => setFeeds(r.feeds)).catch(console.error);
   }, []);
 
   const handleImportCurated = async (slugs: string[]) => {
@@ -180,41 +176,6 @@ export function ImportPage({ profile, onImported }: Props) {
       });
       setMessage(`Imported "${preset.name}" from controller.`);
       onImported();
-    } catch (e: any) {
-      setMessage(`Error: ${e.message}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleAddFeed = async () => {
-    if (!feedUrl.trim()) return;
-    setBusy(true);
-    try {
-      const created = await api.createFeed({
-        name: feedName,
-        feed_type: feedType,
-        url: feedUrl,
-      });
-      const syncRes = await api.syncFeed(created.feed.id);
-      setFeedUrl("");
-      const updated = await api.listFeeds();
-      setFeeds(updated.feeds);
-      setMessage(`Added & synced "${created.feed.name}": ${syncRes.synced_events} events (${syncRes.matched_events} matched).`);
-    } catch (e: any) {
-      setMessage(`Error: ${e.message}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSyncFeed = async (id: number) => {
-    setBusy(true);
-    try {
-      const res = await api.syncFeed(id);
-      const updated = await api.listFeeds();
-      setFeeds(updated.feeds);
-      setMessage(`Synced ${res.synced_events} events (${res.matched_events} matched to effects).`);
     } catch (e: any) {
       setMessage(`Error: ${e.message}`);
     } finally {
@@ -520,86 +481,7 @@ export function ImportPage({ profile, onImported }: Props) {
         </div>
       )}
 
-      {tab === "feeds" && (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
-            <div>
-              <h3 className="font-semibold">Connect Google Calendar or ICS Feed</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                In Google Calendar → Settings → Integrate calendar, copy your <strong>Secret address in iCal format</strong>.
-                Use <code className="text-sky-300">[wled: Effect Name]</code> in event titles/descriptions or rely on automatic holiday keyword matching.
-              </p>
-            </div>
-            <input
-              value={feedName}
-              onChange={(e) => setFeedName(e.target.value)}
-              placeholder="Calendar Name"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            />
-            <select
-              value={feedType}
-              onChange={(e) => setFeedType(e.target.value as any)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            >
-              <option value="google_calendar">Google Calendar (Secret iCal URL)</option>
-              <option value="holiday_ics">Holiday ICS Feed</option>
-            </select>
-            <input
-              value={feedUrl}
-              onChange={(e) => setFeedUrl(e.target.value)}
-              placeholder="https://calendar.google.com/calendar/ical/.../basic.ics"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm"
-            />
-            <button
-              disabled={busy}
-              onClick={handleAddFeed}
-              className="rounded-xl bg-emerald-500 px-4 py-2 text-sm font-medium text-slate-950 hover:bg-emerald-400"
-            >
-              Add & Sync Calendar
-            </button>
-          </div>
-
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-3">
-            <h3 className="font-semibold">Connected Feeds ({feeds.length})</h3>
-            {feeds.map((f) => (
-              <div key={f.id} className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-medium text-sm text-slate-100 truncate">{f.name}</div>
-                  <div className="text-xs text-slate-400 truncate">
-                    {f.feed_type} · Last synced: {f.last_synced_at ? new Date(f.last_synced_at).toLocaleString() : "Never"}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button
-                    onClick={() => handleSyncFeed(f.id)}
-                    className="rounded-lg bg-slate-800 p-2 text-sky-300 hover:bg-slate-700"
-                    title="Sync now"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                  </button>
-                  <button
-                    onClick={async () => {
-                      if (!window.confirm(`Remove calendar feed "${f.name}"?`)) return;
-                      try {
-                        await api.deleteFeed(f.id);
-                        setFeeds((prev) => prev.filter((x) => x.id !== f.id));
-                      } catch (e: any) {
-                        setMessage(`Error: ${e.message}`);
-                      }
-                    }}
-                    className="rounded-lg bg-slate-800 p-2 text-rose-400 hover:bg-slate-700"
-                    aria-label={`Remove feed ${f.name}`}
-                    title="Remove feed"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-            {feeds.length === 0 && <p className="text-xs text-slate-500">No calendars connected yet.</p>}
-          </div>
-        </div>
-      )}
+      {tab === "feeds" && <GoogleCalendarPanel effects={effects} onChanged={onImported} />}
     </div>
   );
 }

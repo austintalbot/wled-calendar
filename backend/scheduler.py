@@ -19,6 +19,7 @@ from backend.config import settings
 from backend.db import (
     get_conn,
     get_controller_profile,
+    list_controllers,
     log_execution,
     row_to_effect,
     row_to_feed,
@@ -228,9 +229,9 @@ async def execute_effect_job(
     trigger_source: str,
     scheduled_for: str,
     brightness_override: int | None = None,
+    controller_id: int | None = None,
 ) -> None:
-    """Apply an effect from the DB onto the WLED controller and record an execution log."""
-    profile = get_controller_profile()
+    """Apply an effect from the DB onto one or all enabled WLED controllers and log execution."""
     with get_conn() as conn:
         row = conn.execute("SELECT * FROM effects WHERE id = ?", (effect_id,)).fetchone()
 
@@ -239,18 +240,29 @@ async def execute_effect_job(
         return
 
     effect = row_to_effect(row)
-    payload = adapt_payload_to_controller(
-        effect["payload"],
-        profile,
-        segment_mode=effect["segment_mode"],
-        brightness_override=brightness_override,
-    )
-    try:
-        await apply_state(payload, host=profile.host)
-        log_execution(scheduled_for, effect_id, effect["name"], trigger_source, "success")
-    except Exception as exc:
-        logger.exception("Failed to apply effect %s (%s)", effect_id, effect["name"])
-        log_execution(scheduled_for, effect_id, effect["name"], trigger_source, "error", str(exc))
+    if controller_id is not None:
+        try:
+            targets = [get_controller_profile(controller_id)]
+        except KeyError as exc:
+            log_execution(scheduled_for, effect_id, effect["name"], trigger_source, "error", str(exc))
+            return
+    else:
+        targets = list_controllers(enabled_only=True) or [get_controller_profile()]
+
+    for target in targets:
+        payload = adapt_payload_to_controller(
+            effect["payload"],
+            target,
+            segment_mode=effect["segment_mode"],
+            brightness_override=brightness_override,
+        )
+        source_label = f"{trigger_source}@{target.name}"
+        try:
+            await apply_state(payload, host=target.host)
+            log_execution(scheduled_for, effect_id, effect["name"], source_label, "success")
+        except Exception as exc:
+            logger.exception("Failed to apply effect %s (%s) to %s", effect_id, effect["name"], target.host)
+            log_execution(scheduled_for, effect_id, effect["name"], source_label, "error", str(exc))
 
 
 async def sync_single_feed(
@@ -440,6 +452,7 @@ def refresh_daily_jobs() -> None:
                     f"schedule:{summary.source}",
                     baseline_trigger_dt.isoformat(),
                     top_rule["brightness_override"] if top_rule else None,
+                    top_rule.get("controller_id") if top_rule else None,
                 ],
                 replace_existing=True,
             )

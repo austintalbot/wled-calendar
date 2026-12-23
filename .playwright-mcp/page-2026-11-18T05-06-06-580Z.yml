@@ -1,0 +1,600 @@
+- generic [ref=f2e3]:
+  - banner [ref=f2e4]:
+    - generic [ref=f2e5]:
+      - generic [ref=f2e8]:
+        - heading "WLED Calendar" [level=1] [ref=f2e9]
+        - paragraph [ref=f2e10]: Daily Effect Scheduler & Importer
+      - navigation [ref=f2e11]:
+        - button "Calendar" [ref=f2e12]
+        - button "Effects (189)" [ref=f2e72]
+        - button "Import Hub" [active] [ref=f2e20]
+        - button "Controller & Logs" [ref=f2e24]
+      - generic [ref=f2e28]:
+        - generic [ref=f2e36]: 192.168.68.200
+        - generic [ref=f2e77]: ·
+        - generic [ref=f2e78]: 1078 LEDs
+  - main [ref=f2e37]:
+    - generic [ref=f2e79]:
+      - generic [ref=f2e80]:
+        - button "Curated Library" [ref=f2e81]
+        - button "URL / Gist / Pastebin" [ref=f2e85]
+        - button "Paste JSON" [ref=f2e89]
+        - button "Controller Presets" [ref=f2e93]
+        - button "Google Calendar / ICS" [ref=f2e97]
+      - generic [ref=f2e101]:
+        - generic [ref=f2e102]:
+          - generic [ref=f2e103]: "Pre-Import Simulation: Warm Sunset Glow"
+          - generic [ref=f2e104]: mirror
+        - generic [ref=f2e107]:
+          - generic [ref=f2e108]:
+            - generic [ref=f2e109]: "Seg 1 (712):"
+            - generic [ref=f2e110]: Breathe
+            - generic [ref=f2e111]: ·
+            - generic [ref=f2e112]: Sunset
+          - generic [ref=f2e113]:
+            - generic [ref=f2e114]: "Seg 2 (112):"
+            - generic [ref=f2e115]: Breathe
+            - generic [ref=f2e116]: ·
+            - generic [ref=f2e117]: Sunset
+          - generic [ref=f2e118]:
+            - generic [ref=f2e119]: "Seg 3 (254):"
+            - generic [ref=f2e120]: Breathe
+            - generic [ref=f2e121]: ·
+            - generic [ref=f2e122]: Sunset
+      - generic [ref=f2e123]:
+        - generic [ref=f2e124]:
+          - paragraph [ref=f2e125]: Pre-configured seasonal, holiday, and everyday effects adapted to your WLED controller segments.
+          - button "Import All (77)" [ref=f2e126]
+        - generic [ref=f2e127]:
+          - button "All" [ref=f2e128]
+          - button "Gaming" [ref=f2e129]
+          - button "Bedroom" [ref=f2e130]
+          - button "Romantic" [ref=f2e131]
+          - button "Christmas" [ref=f2e132]
+          - button "Diwali" [ref=f2e133]
+          - button "Halloween" [ref=f2e134]
+          - button "Party" [ref=f2e135]
+          - button "Fireplace" [ref=f2e136]
+          - button "Rainbow" [ref=f2e137]
+          - button "Ambient" [ref=f2e138]
+          - button "Nature" [ref=f2e139]
+        - generic [ref=f2e140]:
+          - generic [ref=f2e141]:
+            - generic [ref=f2e142]:
+              - heading "Warm Sunset Glow" [level=3] [ref=f2e144]
+              - paragraph [ref=f2e145]: Gentle sunset gradient with soft ambient motion.
+            - generic [ref=f2e146]:
+              - button "Sim" [ref=f2e147]
+              - button "Add to Library" [ref=f2e151]
+          - generic [ref=f2e155]:
+            - generic [ref=f2e156]:
+              - heading "Aurora Borealis" [level=3] [ref=f2e158]
+              - paragraph [ref=f2e159]: Flowing emerald and violet northern lights.
+            - generic [ref=f2e160]:
+              - button "Sim" [ref=f2e161]
+              - button "Add to Library" [ref=f2e165]
+          - generic [ref=f2e169]:
+            - generic [ref=f2e170]:
+              - heading "Ocean Breeze" [level=3] [ref=f2e172]
+              - paragraph [ref=f2e173]: Cool coastal waves in deep blue and aqua.
+            - generic [ref=f2e174]:
+              - button "Sim" [ref=f2e175]
+              - button "Add to Library" [ref=f2e179]
+          - generic [ref=f2e183]:
+            - generic [ref=f2e184]:
+              - heading "Christmas Classic Twinkle" [level=3] [ref=f2e186]
+              - paragraph [ref=f2e187]: Festive red, green, and warm white twinkling lights.
+            - generic [ref=f2e188]:
+              - button "Sim" [ref=f2e189]
+              - button "Add to Library" [ref=f2e193]
+          - generic [ref=f2e197]:
+            - generic [ref=f2e198]:
+              - heading "Candy Cane Chase" [level=3] [ref=f2e200]
+              - paragraph [ref=f2e201]: Crisp red and white holiday chase.
+            - generic [ref=f2e202]:
+              - button "Sim" [ref=f2e203]
+              - button "Add to Library" [ref=f2e207]
+          - generic [ref=f2e211]:
+            - generic [ref=f2e212]:
+              - heading "Halloween Spooky Flicker" [level=3] [ref=f2e214]
+              - paragraph [ref=f2e215]: Eerie pumpkin orange and haunted purple shimmer.
+            - generic [ref=f2e216]:
+              - button "Sim" [ref=f2e217]
+              - button "Add to Library" [ref=f2e221]
+          - generic [ref=f2e225]:
+            - generic [ref=f2e226]:
+              - heading "4th of July Fireworks" [level=3] [ref=f2e228]
+              - paragraph [ref=f2e229]: Red, white, and blue starburst fireworks.
+            - generic [ref=f2e230]:
+              - button "Sim" [ref=f2e231]
+              - button "Add to Library" [ref=f2e235]
+          - generic [ref=f2e239]:
+            - generic [ref=f2e240]:
+              - heading "Autumn Harvest" [level=3] [ref=f2e242]
+              - paragraph [ref=f2e243]: Warm amber, crimson, and golden fall leaves.
+            - generic [ref=f2e244]:
+              - button "Sim" [ref=f2e245]
+              - button "Add to Library" [ref=f2e249]
+          - generic [ref=f2e253]:
+            - generic [ref=f2e254]:
+              - heading "Valentine's Rose Pulse" [level=3] [ref=f2e256]
+              - paragraph [ref=f2e257]: Soft crimson, rose, and magenta heartbeats.
+            - generic [ref=f2e258]:
+              - button "Sim" [ref=f2e259]
+              - button "Add to Library" [ref=f2e263]
+          - generic [ref=f2e267]:
+            - generic [ref=f2e268]:
+              - heading "St. Patrick's Emerald" [level=3] [ref=f2e270]
+              - paragraph [ref=f2e271]: Sparkling shamrock green and gold.
+            - generic [ref=f2e272]:
+              - button "Sim" [ref=f2e273]
+              - button "Add to Library" [ref=f2e277]
+          - generic [ref=f2e281]:
+            - generic [ref=f2e282]:
+              - heading "Rainbow Party" [level=3] [ref=f2e284]
+              - paragraph [ref=f2e285]: Vibrant full-spectrum celebration waves.
+            - generic [ref=f2e286]:
+              - button "Sim" [ref=f2e287]
+              - button "Add to Library" [ref=f2e291]
+          - generic [ref=f2e295]:
+            - generic [ref=f2e296]:
+              - heading "New Year's Champagne Sparkle" [level=3] [ref=f2e298]
+              - paragraph [ref=f2e299]: Shimmering champagne gold and crisp white.
+            - generic [ref=f2e300]:
+              - button "Sim" [ref=f2e301]
+              - button "Add to Library" [ref=f2e305]
+          - generic [ref=f2e309]:
+            - generic [ref=f2e310]:
+              - heading "Spring Pastel" [level=3] [ref=f2e312]
+              - paragraph [ref=f2e313]: Soft lavender, mint, and baby blue spring shimmer.
+            - generic [ref=f2e314]:
+              - button "Sim" [ref=f2e315]
+              - button "Add to Library" [ref=f2e319]
+          - generic [ref=f2e323]:
+            - generic [ref=f2e324]:
+              - heading "Warm Architectural White" [level=3] [ref=f2e326]
+              - paragraph [ref=f2e327]: Clean 2700K warm white static accent lighting.
+            - generic [ref=f2e328]:
+              - button "Sim" [ref=f2e329]
+              - button "Add to Library" [ref=f2e333]
+          - generic [ref=f2e337]:
+            - generic [ref=f2e338]:
+              - heading "Game Day Stadium Chase" [level=3] [ref=f2e340]
+              - paragraph [ref=f2e341]: High-energy stadium runner in bold team colors.
+            - generic [ref=f2e342]:
+              - button "Sim" [ref=f2e343]
+              - button "Add to Library" [ref=f2e347]
+          - generic [ref=f2e351]:
+            - generic [ref=f2e352]:
+              - heading "Beat Pulse" [level=3] [ref=f2e354]
+              - paragraph [ref=f2e355]: "Gaming room: Bpm effect with Party palette."
+            - generic [ref=f2e356]:
+              - button "Sim" [ref=f2e357]
+              - button "Add to Library" [ref=f2e361]
+          - generic [ref=f2e365]:
+            - generic [ref=f2e366]:
+              - heading "RGB Sweep" [level=3] [ref=f2e368]
+              - paragraph [ref=f2e369]: "Gaming room: Sinelon Rainbow sweep."
+            - generic [ref=f2e370]:
+              - button "Sim" [ref=f2e371]
+              - button "Add to Library" [ref=f2e375]
+          - generic [ref=f2e379]:
+            - generic [ref=f2e380]:
+              - heading "Neon" [level=3] [ref=f2e382]
+              - paragraph [ref=f2e383]: "Gaming room: Dual neon magenta & cyan Sinelon."
+            - generic [ref=f2e384]:
+              - button "Sim" [ref=f2e385]
+              - button "Add to Library" [ref=f2e389]
+          - generic [ref=f2e393]:
+            - generic [ref=f2e394]:
+              - heading "Cyberpunk" [level=3] [ref=f2e396]
+              - paragraph [ref=f2e397]: "Gaming room: High-energy magenta, cyan & violet dual runner."
+            - generic [ref=f2e398]:
+              - button "Sim" [ref=f2e399]
+              - button "Add to Library" [ref=f2e403]
+          - generic [ref=f2e407]:
+            - generic [ref=f2e408]:
+              - heading "Scanner" [level=3] [ref=f2e410]
+              - paragraph [ref=f2e411]: "Gaming room: Fast crimson dual scanner."
+            - generic [ref=f2e412]:
+              - button "Sim" [ref=f2e413]
+              - button "Add to Library" [ref=f2e417]
+          - generic [ref=f2e421]:
+            - generic [ref=f2e422]:
+              - heading "Code Rain" [level=3] [ref=f2e424]
+              - paragraph [ref=f2e425]: "Gaming room: Matrix-style neon green drip."
+            - generic [ref=f2e426]:
+              - button "Sim" [ref=f2e427]
+              - button "Add to Library" [ref=f2e431]
+          - generic [ref=f2e435]:
+            - generic [ref=f2e436]:
+              - heading "Ocean" [level=3] [ref=f2e438]
+              - paragraph [ref=f2e439]: "Relaxing bedroom: Pacifica waves with Atlantica palette."
+            - generic [ref=f2e440]:
+              - button "Sim" [ref=f2e441]
+              - button "Add to Library" [ref=f2e445]
+          - generic [ref=f2e449]:
+            - generic [ref=f2e450]:
+              - heading "Soft Glow" [level=3] [ref=f2e452]
+              - paragraph [ref=f2e453]: "Relaxing bedroom: Gentle warm amber breathing glow."
+            - generic [ref=f2e454]:
+              - button "Sim" [ref=f2e455]
+              - button "Add to Library" [ref=f2e459]
+          - generic [ref=f2e463]:
+            - generic [ref=f2e464]:
+              - heading "Starry Night" [level=3] [ref=f2e466]
+              - paragraph [ref=f2e467]: "Relaxing bedroom: Cool starlight twinkle."
+            - generic [ref=f2e468]:
+              - button "Sim" [ref=f2e469]
+              - button "Add to Library" [ref=f2e473]
+          - generic [ref=f2e477]:
+            - generic [ref=f2e478]:
+              - heading "Moonlight" [level=3] [ref=f2e480]
+              - paragraph [ref=f2e481]: "Relaxing bedroom: Slow silver-blue and midnight fade."
+            - generic [ref=f2e482]:
+              - button "Sim" [ref=f2e483]
+              - button "Add to Library" [ref=f2e487]
+          - generic [ref=f2e491]:
+            - generic [ref=f2e492]:
+              - heading "Deep Sea" [level=3] [ref=f2e494]
+              - paragraph [ref=f2e495]: "Relaxing bedroom: Deep navy, teal & aqua Noise 4."
+            - generic [ref=f2e496]:
+              - button "Sim" [ref=f2e497]
+              - button "Add to Library" [ref=f2e501]
+          - generic [ref=f2e505]:
+            - generic [ref=f2e506]:
+              - heading "Rose Glow" [level=3] [ref=f2e508]
+              - paragraph [ref=f2e509]: "Romantic evening: Soft Light Pink Fill Noise."
+            - generic [ref=f2e510]:
+              - button "Sim" [ref=f2e511]
+              - button "Add to Library" [ref=f2e515]
+          - generic [ref=f2e519]:
+            - generic [ref=f2e520]:
+              - heading "Candlelit Dinner" [level=3] [ref=f2e522]
+              - paragraph [ref=f2e523]: "Romantic evening: Warm amber flickering candle."
+            - generic [ref=f2e524]:
+              - button "Sim" [ref=f2e525]
+              - button "Add to Library" [ref=f2e529]
+          - generic [ref=f2e533]:
+            - generic [ref=f2e534]:
+              - heading "Heartbeat" [level=3] [ref=f2e536]
+              - paragraph [ref=f2e537]: "Romantic evening: Crimson rose heartbeat pulse."
+            - generic [ref=f2e538]:
+              - button "Sim" [ref=f2e539]
+              - button "Add to Library" [ref=f2e543]
+          - generic [ref=f2e547]:
+            - generic [ref=f2e548]:
+              - heading "Pink & Red" [level=3] [ref=f2e550]
+              - paragraph [ref=f2e551]: "Romantic evening: Smooth Tri Fade in red, magenta & pink."
+            - generic [ref=f2e552]:
+              - button "Sim" [ref=f2e553]
+              - button "Add to Library" [ref=f2e557]
+          - generic [ref=f2e561]:
+            - generic [ref=f2e562]:
+              - heading "Sakura" [level=3] [ref=f2e564]
+              - paragraph [ref=f2e565]: "Romantic evening: Cherry blossom Dynamic Smooth."
+            - generic [ref=f2e566]:
+              - button "Sim" [ref=f2e567]
+              - button "Add to Library" [ref=f2e571]
+          - generic [ref=f2e575]:
+            - generic [ref=f2e576]:
+              - heading "Christmas Lights" [level=3] [ref=f2e578]
+              - paragraph [ref=f2e579]: "Christmas: Classic C9 Twinklefox lights."
+            - generic [ref=f2e580]:
+              - button "Sim" [ref=f2e581]
+              - button "Add to Library" [ref=f2e585]
+          - generic [ref=f2e589]:
+            - generic [ref=f2e590]:
+              - heading "Classic Bulbs" [level=3] [ref=f2e592]
+              - paragraph [ref=f2e593]: "Christmas: Static red, green & blue bulb pattern."
+            - generic [ref=f2e594]:
+              - button "Sim" [ref=f2e595]
+              - button "Add to Library" [ref=f2e599]
+          - generic [ref=f2e603]:
+            - generic [ref=f2e604]:
+              - heading "Candy Cane" [level=3] [ref=f2e606]
+              - paragraph [ref=f2e607]: "Christmas: Red and crisp white running stripes."
+            - generic [ref=f2e608]:
+              - button "Sim" [ref=f2e609]
+              - button "Add to Library" [ref=f2e613]
+          - generic [ref=f2e617]:
+            - generic [ref=f2e618]:
+              - heading "Merry Twinkle" [level=3] [ref=f2e620]
+              - paragraph [ref=f2e621]: "Christmas: Red, green & warm gold Twinklecat."
+            - generic [ref=f2e622]:
+              - button "Sim" [ref=f2e623]
+              - button "Add to Library" [ref=f2e627]
+          - generic [ref=f2e631]:
+            - generic [ref=f2e632]:
+              - heading "Fairy Lights" [level=3] [ref=f2e634]
+              - paragraph [ref=f2e635]: "Christmas: Warm golden Fairytwinkle shimmer."
+            - generic [ref=f2e636]:
+              - button "Sim" [ref=f2e637]
+              - button "Add to Library" [ref=f2e641]
+          - generic [ref=f2e645]:
+            - generic [ref=f2e646]:
+              - heading "Festive Chase" [level=3] [ref=f2e648]
+              - paragraph [ref=f2e649]: "Christmas: Theater chase with Jul palette."
+            - generic [ref=f2e650]:
+              - button "Sim" [ref=f2e651]
+              - button "Add to Library" [ref=f2e655]
+          - generic [ref=f2e659]:
+            - generic [ref=f2e660]:
+              - heading "Snowfall" [level=3] [ref=f2e662]
+              - paragraph [ref=f2e663]: "Christmas: Cool ice-white falling snow."
+            - generic [ref=f2e664]:
+              - button "Sim" [ref=f2e665]
+              - button "Add to Library" [ref=f2e669]
+          - generic [ref=f2e673]:
+            - generic [ref=f2e674]:
+              - heading "Diya Lamps" [level=3] [ref=f2e676]
+              - paragraph [ref=f2e677]: "Diwali: Warm amber oil-lamp Fairy glow."
+            - generic [ref=f2e678]:
+              - button "Sim" [ref=f2e679]
+              - button "Add to Library" [ref=f2e683]
+          - generic [ref=f2e687]:
+            - generic [ref=f2e688]:
+              - heading "Diwali Sparkle" [level=3] [ref=f2e690]
+              - paragraph [ref=f2e691]: "Diwali: Golden amber sparkle."
+            - generic [ref=f2e692]:
+              - button "Sim" [ref=f2e693]
+              - button "Add to Library" [ref=f2e697]
+          - generic [ref=f2e701]:
+            - generic [ref=f2e702]:
+              - heading "Rangoli" [level=3] [ref=f2e704]
+              - paragraph [ref=f2e705]: "Diwali: Magenta, saffron & emerald Colortwinkles."
+            - generic [ref=f2e706]:
+              - button "Sim" [ref=f2e707]
+              - button "Add to Library" [ref=f2e711]
+          - generic [ref=f2e715]:
+            - generic [ref=f2e716]:
+              - heading "Sky Lanterns" [level=3] [ref=f2e718]
+              - paragraph [ref=f2e719]: "Diwali: Warm amber & gold Twinkleup lanterns."
+            - generic [ref=f2e720]:
+              - button "Sim" [ref=f2e721]
+              - button "Add to Library" [ref=f2e725]
+          - generic [ref=f2e729]:
+            - generic [ref=f2e730]:
+              - heading "Marigold" [level=3] [ref=f2e732]
+              - paragraph [ref=f2e733]: "Diwali: Orange, gold & crimson Chase 3."
+            - generic [ref=f2e734]:
+              - button "Sim" [ref=f2e735]
+              - button "Add to Library" [ref=f2e739]
+          - generic [ref=f2e743]:
+            - generic [ref=f2e744]:
+              - heading "Diwali Fireworks" [level=3] [ref=f2e746]
+              - paragraph [ref=f2e747]: "Diwali: Gold, crimson & white Fireworks Starburst."
+            - generic [ref=f2e748]:
+              - button "Sim" [ref=f2e749]
+              - button "Add to Library" [ref=f2e753]
+          - generic [ref=f2e757]:
+            - generic [ref=f2e758]:
+              - heading "Pumpkin Glow" [level=3] [ref=f2e760]
+              - paragraph [ref=f2e761]: "Halloween: Jack-o'-lantern orange Fire Flicker."
+            - generic [ref=f2e762]:
+              - button "Sim" [ref=f2e763]
+              - button "Add to Library" [ref=f2e767]
+          - generic [ref=f2e771]:
+            - generic [ref=f2e772]:
+              - heading "Witching Hour" [level=3] [ref=f2e774]
+              - paragraph [ref=f2e775]: "Halloween: Violet, magenta & eerie cyan Plasma."
+            - generic [ref=f2e776]:
+              - button "Sim" [ref=f2e777]
+              - button "Add to Library" [ref=f2e781]
+          - generic [ref=f2e785]:
+            - generic [ref=f2e786]:
+              - heading "Spooky Eyes" [level=3] [ref=f2e788]
+              - paragraph [ref=f2e789]: "Halloween: Glowing red Halloween Eyes."
+            - generic [ref=f2e790]:
+              - button "Sim" [ref=f2e791]
+              - button "Add to Library" [ref=f2e795]
+          - generic [ref=f2e799]:
+            - generic [ref=f2e800]:
+              - heading "Potion" [level=3] [ref=f2e802]
+              - paragraph [ref=f2e803]: "Halloween: Bubbling orange, purple & toxic green Oscillate."
+            - generic [ref=f2e804]:
+              - button "Sim" [ref=f2e805]
+              - button "Add to Library" [ref=f2e809]
+          - generic [ref=f2e813]:
+            - generic [ref=f2e814]:
+              - heading "Ghosts" [level=3] [ref=f2e816]
+              - paragraph [ref=f2e817]: "Halloween: Spectral pale blue & purple Dissolve."
+            - generic [ref=f2e818]:
+              - button "Sim" [ref=f2e819]
+              - button "Add to Library" [ref=f2e823]
+          - generic [ref=f2e827]:
+            - generic [ref=f2e828]:
+              - heading "Party Mix" [level=3] [ref=f2e830]
+              - paragraph [ref=f2e831]: "Party: Fast Juggle with Party palette."
+            - generic [ref=f2e832]:
+              - button "Sim" [ref=f2e833]
+              - button "Add to Library" [ref=f2e837]
+          - generic [ref=f2e841]:
+            - generic [ref=f2e842]:
+              - heading "Fireworks" [level=3] [ref=f2e844]
+              - paragraph [ref=f2e845]: "Party: Vibrant Fireworks with Party palette."
+            - generic [ref=f2e846]:
+              - button "Sim" [ref=f2e847]
+              - button "Add to Library" [ref=f2e851]
+          - generic [ref=f2e855]:
+            - generic [ref=f2e856]:
+              - heading "Popcorn" [level=3] [ref=f2e858]
+              - paragraph [ref=f2e859]: "Party: Bouncing Popcorn bursts with Party palette."
+            - generic [ref=f2e860]:
+              - button "Sim" [ref=f2e861]
+              - button "Add to Library" [ref=f2e865]
+          - generic [ref=f2e869]:
+            - generic [ref=f2e870]:
+              - heading "Disco" [level=3] [ref=f2e872]
+              - paragraph [ref=f2e873]: "Party: Energetic Dancing Shadows."
+            - generic [ref=f2e874]:
+              - button "Sim" [ref=f2e875]
+              - button "Add to Library" [ref=f2e879]
+          - generic [ref=f2e883]:
+            - generic [ref=f2e884]:
+              - heading "Ripples" [level=3] [ref=f2e886]
+              - paragraph [ref=f2e887]: "Party: Expanding Ripple rings with Party palette."
+            - generic [ref=f2e888]:
+              - button "Sim" [ref=f2e889]
+              - button "Add to Library" [ref=f2e893]
+          - generic [ref=f2e897]:
+            - generic [ref=f2e898]:
+              - heading "New Year" [level=3] [ref=f2e900]
+              - paragraph [ref=f2e901]: "Party: Fireworks 1D celebration."
+            - generic [ref=f2e902]:
+              - button "Sim" [ref=f2e903]
+              - button "Add to Library" [ref=f2e907]
+          - generic [ref=f2e911]:
+            - generic [ref=f2e912]:
+              - heading "Candlelight" [level=3] [ref=f2e914]
+              - paragraph [ref=f2e915]: "Fireplace: Multi-point warm Candle Multi."
+            - generic [ref=f2e916]:
+              - button "Sim" [ref=f2e917]
+              - button "Add to Library" [ref=f2e921]
+          - generic [ref=f2e925]:
+            - generic [ref=f2e926]:
+              - heading "Fire" [level=3] [ref=f2e928]
+              - paragraph [ref=f2e929]: "Fireplace: Classic Fire 2012 flame simulation."
+            - generic [ref=f2e930]:
+              - button "Sim" [ref=f2e931]
+              - button "Add to Library" [ref=f2e935]
+          - generic [ref=f2e939]:
+            - generic [ref=f2e940]:
+              - heading "Campfire" [level=3] [ref=f2e942]
+              - paragraph [ref=f2e943]: "Fireplace: Crackling PS Fire 1D."
+            - generic [ref=f2e944]:
+              - button "Sim" [ref=f2e945]
+              - button "Add to Library" [ref=f2e949]
+          - generic [ref=f2e953]:
+            - generic [ref=f2e954]:
+              - heading "Glowing Embers" [level=3] [ref=f2e956]
+              - paragraph [ref=f2e957]: "Fireplace: Slow smoldering Noise 3 embers."
+            - generic [ref=f2e958]:
+              - button "Sim" [ref=f2e959]
+              - button "Add to Library" [ref=f2e963]
+          - generic [ref=f2e967]:
+            - generic [ref=f2e968]:
+              - heading "Cosy Hearth" [level=3] [ref=f2e970]
+              - paragraph [ref=f2e971]: "Fireplace: Warm orange, ember red & amber Noise 1."
+            - generic [ref=f2e972]:
+              - button "Sim" [ref=f2e973]
+              - button "Add to Library" [ref=f2e977]
+          - generic [ref=f2e981]:
+            - generic [ref=f2e982]:
+              - heading "Rainbow" [level=3] [ref=f2e984]
+              - paragraph [ref=f2e985]: "Rainbow: Smooth full-spectrum Rainbow."
+            - generic [ref=f2e986]:
+              - button "Sim" [ref=f2e987]
+              - button "Add to Library" [ref=f2e991]
+          - generic [ref=f2e995]:
+            - generic [ref=f2e996]:
+              - heading "Rainbow Chase" [level=3] [ref=f2e998]
+              - paragraph [ref=f2e999]: "Rainbow: Fast Chase Rainbow."
+            - generic [ref=f2e1000]:
+              - button "Sim" [ref=f2e1001]
+              - button "Add to Library" [ref=f2e1005]
+          - generic [ref=f2e1009]:
+            - generic [ref=f2e1010]:
+              - heading "Rainbow Glitter" [level=3] [ref=f2e1012]
+              - paragraph [ref=f2e1013]: "Rainbow: Sparkling Rainbow Glitter."
+            - generic [ref=f2e1014]:
+              - button "Sim" [ref=f2e1015]
+              - button "Add to Library" [ref=f2e1019]
+          - generic [ref=f2e1023]:
+            - generic [ref=f2e1024]:
+              - heading "Rainbow Bands" [level=3] [ref=f2e1026]
+              - paragraph [ref=f2e1027]: "Rainbow: Scrolling Rainbow Bands palette."
+            - generic [ref=f2e1028]:
+              - button "Sim" [ref=f2e1029]
+              - button "Add to Library" [ref=f2e1033]
+          - generic [ref=f2e1037]:
+            - generic [ref=f2e1038]:
+              - heading "Pride" [level=3] [ref=f2e1040]
+              - paragraph [ref=f2e1041]: "Rainbow: Classic Pride 2015 flowing spectrum."
+            - generic [ref=f2e1042]:
+              - button "Sim" [ref=f2e1043]
+              - button "Add to Library" [ref=f2e1047]
+          - generic [ref=f2e1051]:
+            - generic [ref=f2e1052]:
+              - heading "Warm White" [level=3] [ref=f2e1054]
+              - paragraph [ref=f2e1055]: "Minimalist ambient: Cozy warm white Solid."
+            - generic [ref=f2e1056]:
+              - button "Sim" [ref=f2e1057]
+              - button "Add to Library" [ref=f2e1061]
+          - generic [ref=f2e1065]:
+            - generic [ref=f2e1066]:
+              - heading "Soft Gradient" [level=3] [ref=f2e1068]
+              - paragraph [ref=f2e1069]: "Minimalist ambient: Warm amber to cool teal Gradient."
+            - generic [ref=f2e1070]:
+              - button "Sim" [ref=f2e1071]
+              - button "Add to Library" [ref=f2e1075]
+          - generic [ref=f2e1079]:
+            - generic [ref=f2e1080]:
+              - heading "Pastel Flow" [level=3] [ref=f2e1082]
+              - paragraph [ref=f2e1083]: "Minimalist ambient: Slow Pastel Flow."
+            - generic [ref=f2e1084]:
+              - button "Sim" [ref=f2e1085]
+              - button "Add to Library" [ref=f2e1089]
+          - generic [ref=f2e1093]:
+            - generic [ref=f2e1094]:
+              - heading "Calm Waves" [level=3] [ref=f2e1096]
+              - paragraph [ref=f2e1097]: "Minimalist ambient: Gentle teal Sine wave."
+            - generic [ref=f2e1098]:
+              - button "Sim" [ref=f2e1099]
+              - button "Add to Library" [ref=f2e1103]
+          - generic [ref=f2e1107]:
+            - generic [ref=f2e1108]:
+              - heading "Colour Drift" [level=3] [ref=f2e1110]
+              - paragraph [ref=f2e1111]: "Minimalist ambient: Slow Colorloop drift."
+            - generic [ref=f2e1112]:
+              - button "Sim" [ref=f2e1113]
+              - button "Add to Library" [ref=f2e1117]
+          - generic [ref=f2e1121]:
+            - generic [ref=f2e1122]:
+              - heading "Lava Lamp" [level=3] [ref=f2e1124]
+              - paragraph [ref=f2e1125]: "Minimalist ambient: Smooth Lava Blends."
+            - generic [ref=f2e1126]:
+              - button "Sim" [ref=f2e1127]
+              - button "Add to Library" [ref=f2e1131]
+          - generic [ref=f2e1135]:
+            - generic [ref=f2e1136]:
+              - heading "Aurora" [level=3] [ref=f2e1138]
+              - paragraph [ref=f2e1139]: "Nature: Northern lights Aurora effect & palette."
+            - generic [ref=f2e1140]:
+              - button "Sim" [ref=f2e1141]
+              - button "Add to Library" [ref=f2e1145]
+          - generic [ref=f2e1149]:
+            - generic [ref=f2e1150]:
+              - heading "Sunset" [level=3] [ref=f2e1152]
+              - paragraph [ref=f2e1153]: "Nature: Warm Sunset Colorwaves."
+            - generic [ref=f2e1154]:
+              - button "Sim" [ref=f2e1155]
+              - button "Add to Library" [ref=f2e1159]
+          - generic [ref=f2e1163]:
+            - generic [ref=f2e1164]:
+              - heading "Lake" [level=3] [ref=f2e1166]
+              - paragraph [ref=f2e1167]: "Nature: Calm Ocean Lake shimmer."
+            - generic [ref=f2e1168]:
+              - button "Sim" [ref=f2e1169]
+              - button "Add to Library" [ref=f2e1173]
+          - generic [ref=f2e1177]:
+            - generic [ref=f2e1178]:
+              - heading "Forest" [level=3] [ref=f2e1180]
+              - paragraph [ref=f2e1181]: "Nature: Dappled emerald canopy Noise 2."
+            - generic [ref=f2e1182]:
+              - button "Sim" [ref=f2e1183]
+              - button "Add to Library" [ref=f2e1187]
+          - generic [ref=f2e1191]:
+            - generic [ref=f2e1192]:
+              - heading "Lightning" [level=3] [ref=f2e1194]
+              - paragraph [ref=f2e1195]: "Nature: Stormy electric blue-white Lightning."
+            - generic [ref=f2e1196]:
+              - button "Sim" [ref=f2e1197]
+              - button "Add to Library" [ref=f2e1201]
+          - generic [ref=f2e1205]:
+            - generic [ref=f2e1206]:
+              - heading "Fireflies" [level=3] [ref=f2e1208]
+              - paragraph [ref=f2e1209]: "Nature: Warm lime-gold Chunchun fireflies."
+            - generic [ref=f2e1210]:
+              - button "Sim" [ref=f2e1211]
+              - button "Add to Library" [ref=f2e1215]

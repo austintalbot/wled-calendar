@@ -1,21 +1,37 @@
 import { useEffect, useState } from "react";
-import { Cpu, RefreshCw, Save, ScrollText } from "lucide-react";
+import { CheckCircle2, Cpu, Plus, RefreshCw, Save, ScrollText, Star, Trash2 } from "lucide-react";
 import { api, ControllerProfile, EffectRecord, ExecutionLog, ScheduleRuleRecord } from "../api";
 import { SegmentSimulator } from "../components/SegmentSimulator";
 import { matchesThemeFilter, ThemeFilterBar } from "../components/ThemeFilterBar";
 
 interface Props {
   profile: ControllerProfile | null;
+  controllers: ControllerProfile[];
+  selectedControllerId: number | null;
+  onSelectController: (id: number) => void;
   liveState: Record<string, any> | null;
   effects: EffectRecord[];
   onRefreshController: () => void;
 }
 
-export function SettingsPage({ profile, liveState, effects, onRefreshController }: Props) {
+export function SettingsPage({
+  profile,
+  controllers,
+  selectedControllerId,
+  onSelectController,
+  liveState,
+  effects,
+  onRefreshController,
+}: Props) {
+  const [name, setName] = useState(profile?.name || "WLED");
   const [host, setHost] = useState(profile?.host || "192.168.68.200");
   const [lat, setLat] = useState(profile?.latitude ?? 43.45);
   const [lon, setLon] = useState(profile?.longitude ?? -112.03);
   const [tz, setTz] = useState(profile?.timezone || "America/Boise");
+  const [newName, setNewName] = useState("");
+  const [newHost, setNewHost] = useState("");
+  const [newDefault, setNewDefault] = useState(false);
+  const [showAddForm, setShowAddForm] = useState(false);
   const [defaultEffectId, setDefaultEffectId] = useState<number>(effects[0]?.id || 0);
   const [defaultThemeFilter, setDefaultThemeFilter] = useState<string>("all");
   const [defaultTrigger, setDefaultTrigger] = useState<"sunset" | "sunrise" | "fixed_time">("sunset");
@@ -26,6 +42,7 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
 
   useEffect(() => {
     if (profile) {
+      setName(profile.name);
       setHost(profile.host);
       setLat(profile.latitude);
       setLon(profile.longitude);
@@ -57,7 +74,11 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
 
   const handleSaveSettings = async () => {
     try {
-      await api.updateControllerSettings({ host, latitude: lat, longitude: lon, timezone: tz });
+      if (profile?.id) {
+        await api.updateController(profile.id, { name, host, latitude: lat, longitude: lon, timezone: tz });
+      } else {
+        await api.updateControllerSettings({ name, host, latitude: lat, longitude: lon, timezone: tz });
+      }
       setMsg("Saved controller & location settings.");
       onRefreshController();
     } catch (e: any) {
@@ -67,11 +88,85 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
 
   const handleSync = async () => {
     try {
-      await api.syncController();
+      if (profile?.id) {
+        await api.syncControllerById(profile.id);
+      } else {
+        await api.syncController();
+      }
       setMsg("Synced hardware segments, effects, and palettes from WLED!");
       onRefreshController();
     } catch (e: any) {
       setMsg(`Sync failed: ${e.message}`);
+    }
+  };
+
+  const handleAddController = async () => {
+    if (!newHost.trim()) return;
+    try {
+      const res = await api.createController({
+        name: newName.trim() || "WLED",
+        host: newHost.trim(),
+        enabled: true,
+        is_default: newDefault,
+      });
+      setNewName("");
+      setNewHost("");
+      setNewDefault(false);
+      setShowAddForm(false);
+      onSelectController(res.controller.id);
+      setMsg(
+        res.synced
+          ? `Added and synced controller "${res.controller.name}" (${res.controller.host}).`
+          : `Added controller "${res.controller.name}" (${res.controller.host}); hardware sync deferred (offline).`
+      );
+      onRefreshController();
+    } catch (e: any) {
+      setMsg(`Failed to add controller: ${e.message}`);
+    }
+  };
+
+  const handleToggleEnabled = async (ctrl: ControllerProfile) => {
+    try {
+      await api.updateController(ctrl.id, { enabled: !ctrl.enabled });
+      onRefreshController();
+    } catch (e: any) {
+      setMsg(`Failed to update controller: ${e.message}`);
+    }
+  };
+
+  const handleSetDefault = async (ctrl: ControllerProfile) => {
+    try {
+      await api.updateController(ctrl.id, { is_default: true });
+      setMsg(`Set "${ctrl.name}" as default controller.`);
+      onRefreshController();
+    } catch (e: any) {
+      setMsg(`Failed to set default controller: ${e.message}`);
+    }
+  };
+
+  const handleDeleteController = async (ctrl: ControllerProfile) => {
+    if (!window.confirm(`Remove controller "${ctrl.name}" (${ctrl.host})?`)) return;
+    try {
+      await api.deleteController(ctrl.id);
+      if (selectedControllerId === ctrl.id) {
+        const remaining = controllers.find((c) => c.id !== ctrl.id);
+        if (remaining) onSelectController(remaining.id);
+      }
+      setMsg(`Removed controller "${ctrl.name}".`);
+      onRefreshController();
+    } catch (e: any) {
+      setMsg(`Failed to remove controller: ${e.message}`);
+    }
+  };
+
+  const handleSyncAll = async () => {
+    try {
+      const res = await api.syncAllControllers();
+      const okCount = res.results.filter((r) => r.ok).length;
+      setMsg(`Synced ${okCount}/${res.results.length} enabled controllers.`);
+      onRefreshController();
+    } catch (e: any) {
+      setMsg(`Sync all failed: ${e.message}`);
     }
   };
 
@@ -97,11 +192,132 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
         <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-2 text-sm text-sky-200">{msg}</div>
       )}
 
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-semibold flex items-center gap-2">
+              <Cpu className="h-5 w-5 text-sky-400" /> WLED Controllers ({controllers.length})
+            </h3>
+            <p className="text-xs text-slate-400">
+              Manage multiple WLED devices. Scheduled rules broadcast to all enabled controllers unless targeted to one.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSyncAll}
+              className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3 py-1.5 text-xs hover:bg-slate-700"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Sync All
+            </button>
+            <button
+              onClick={() => setShowAddForm((v) => !v)}
+              className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+            >
+              <Plus className="h-3.5 w-3.5" /> Add Controller
+            </button>
+          </div>
+        </div>
+
+        {showAddForm && (
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm">
+            <input
+              placeholder="Name (e.g. Patio)"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+            />
+            <input
+              placeholder="IP / Host (e.g. 192.168.68.201)"
+              value={newHost}
+              onChange={(e) => setNewHost(e.target.value)}
+              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2"
+            />
+            <label className="flex items-center gap-2 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={newDefault}
+                onChange={(e) => setNewDefault(e.target.checked)}
+                className="rounded border-slate-600"
+              />
+              Set as default
+            </label>
+            <button
+              onClick={handleAddController}
+              className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400"
+            >
+              Save Controller
+            </button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {controllers.map((ctrl) => {
+            const isSelected = (selectedControllerId ?? profile?.id) === ctrl.id;
+            return (
+              <div
+                key={ctrl.id}
+                onClick={() => onSelectController(ctrl.id)}
+                className={`cursor-pointer rounded-xl border p-3.5 transition space-y-2 ${
+                  isSelected
+                    ? "border-sky-500/60 bg-sky-500/10"
+                    : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="font-semibold text-sm text-slate-100 truncate">{ctrl.name}</div>
+                  <div className="flex items-center gap-1">
+                    {ctrl.is_default && (
+                      <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">
+                        Default
+                      </span>
+                    )}
+                    <span
+                      className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                        ctrl.enabled ? "bg-emerald-500/20 text-emerald-300" : "bg-slate-800 text-slate-400"
+                      }`}
+                    >
+                      {ctrl.enabled ? "Enabled" : "Disabled"}
+                    </span>
+                  </div>
+                </div>
+                <div className="text-xs text-slate-400">
+                  {ctrl.host} · {ctrl.led_count} LEDs · {ctrl.segments.length} segs
+                </div>
+                <div className="flex items-center gap-1.5 pt-1" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    onClick={() => handleToggleEnabled(ctrl)}
+                    className="flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700"
+                  >
+                    <CheckCircle2 className="h-3 w-3" /> {ctrl.enabled ? "Disable" : "Enable"}
+                  </button>
+                  {!ctrl.is_default && (
+                    <button
+                      onClick={() => handleSetDefault(ctrl)}
+                      className="flex items-center gap-1 rounded bg-slate-800 px-2 py-1 text-[11px] text-slate-300 hover:bg-slate-700"
+                    >
+                      <Star className="h-3 w-3" /> Default
+                    </button>
+                  )}
+                  <button
+                    disabled={controllers.length <= 1}
+                    onClick={() => handleDeleteController(ctrl)}
+                    className="ml-auto rounded bg-rose-500/15 p-1 text-rose-300 hover:bg-rose-500/25 disabled:opacity-30"
+                    title="Remove controller"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold flex items-center gap-2">
-              <Cpu className="h-5 w-5 text-sky-400" /> WLED Controller Settings
+              <Cpu className="h-5 w-5 text-sky-400" /> {profile?.name || "WLED"} Settings
             </h3>
             <button
               onClick={handleSync}
@@ -113,6 +329,10 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div>
+              <label className="text-xs text-slate-400">Controller Name</label>
+              <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+            </div>
+            <div>
               <label className="text-xs text-slate-400">Controller IP / Host</label>
               <input value={host} onChange={(e) => setHost(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
             </div>
@@ -120,13 +340,15 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
               <label className="text-xs text-slate-400">Timezone</label>
               <input value={tz} onChange={(e) => setTz(e.target.value)} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
             </div>
-            <div>
-              <label className="text-xs text-slate-400">Latitude (Sunset/Sunrise)</label>
-              <input type="number" step="0.01" value={lat} onChange={(e) => setLat(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
-            </div>
-            <div>
-              <label className="text-xs text-slate-400">Longitude (Sunset/Sunrise)</label>
-              <input type="number" step="0.01" value={lon} onChange={(e) => setLon(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-xs text-slate-400">Latitude</label>
+                <input type="number" step="0.01" value={lat} onChange={(e) => setLat(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+              </div>
+              <div>
+                <label className="text-xs text-slate-400">Longitude</label>
+                <input type="number" step="0.01" value={lon} onChange={(e) => setLon(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+              </div>
             </div>
           </div>
 
@@ -161,6 +383,7 @@ export function SettingsPage({ profile, liveState, effects, onRefreshController 
                   paletteColors={profile.palette_colors}
                   compact
                   defaultLive
+                  controllerId={profile.id}
                   label={`Live Controller Output (${profile.host})`}
                 />
               )}

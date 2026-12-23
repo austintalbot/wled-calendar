@@ -62,6 +62,10 @@ async def create_rule(body: ScheduleRuleCreate) -> dict[str, Any]:
         eff = conn.execute("SELECT id, name FROM effects WHERE id = ?", (body.effect_id,)).fetchone()
         if not eff:
             raise HTTPException(status_code=404, detail="Target effect not found")
+        if body.controller_id is not None:
+            ctrl = conn.execute("SELECT id FROM controllers WHERE id = ?", (body.controller_id,)).fetchone()
+            if not ctrl:
+                raise HTTPException(status_code=404, detail="Target controller not found")
 
         existing_id: int | None = None
         if body.rule_type == "default":
@@ -89,7 +93,7 @@ async def create_rule(body: ScheduleRuleCreate) -> dict[str, Any]:
                 UPDATE schedule_rules
                 SET rule_type = ?, start_date = ?, end_date = ?, days_of_week_json = ?,
                     holiday_name = ?, effect_id = ?, trigger_type = ?, trigger_time = ?,
-                    offset_minutes = ?, brightness_override = ?, priority = ?, enabled = ?
+                    offset_minutes = ?, brightness_override = ?, priority = ?, controller_id = ?, enabled = ?
                 WHERE id = ?
                 """,
                 (
@@ -104,6 +108,7 @@ async def create_rule(body: ScheduleRuleCreate) -> dict[str, Any]:
                     body.offset_minutes,
                     body.brightness_override,
                     priority,
+                    body.controller_id,
                     1 if body.enabled else 0,
                     existing_id,
                 ),
@@ -115,8 +120,8 @@ async def create_rule(body: ScheduleRuleCreate) -> dict[str, Any]:
                 INSERT INTO schedule_rules (
                     rule_type, start_date, end_date, days_of_week_json, holiday_name,
                     effect_id, trigger_type, trigger_time, offset_minutes,
-                    brightness_override, priority, enabled, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    brightness_override, priority, controller_id, enabled, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     body.rule_type,
@@ -130,6 +135,7 @@ async def create_rule(body: ScheduleRuleCreate) -> dict[str, Any]:
                     body.offset_minutes,
                     body.brightness_override,
                     priority,
+                    body.controller_id,
                     1 if body.enabled else 0,
                     utc_now_iso(),
                 ),
@@ -198,6 +204,10 @@ async def update_rule(rule_id: int, body: ScheduleRuleCreate) -> dict[str, Any]:
         eff = conn.execute("SELECT id, name FROM effects WHERE id = ?", (body.effect_id,)).fetchone()
         if not eff:
             raise HTTPException(status_code=404, detail="Target effect not found")
+        if body.controller_id is not None:
+            ctrl = conn.execute("SELECT id FROM controllers WHERE id = ?", (body.controller_id,)).fetchone()
+            if not ctrl:
+                raise HTTPException(status_code=404, detail="Target controller not found")
 
         existing_google_event_id = existing["google_event_id"]
         existing_google_cal_id = existing["google_calendar_id"]
@@ -207,7 +217,7 @@ async def update_rule(rule_id: int, body: ScheduleRuleCreate) -> dict[str, Any]:
             UPDATE schedule_rules
             SET rule_type = ?, start_date = ?, end_date = ?, days_of_week_json = ?,
                 holiday_name = ?, effect_id = ?, trigger_type = ?, trigger_time = ?,
-                offset_minutes = ?, brightness_override = ?, priority = ?, enabled = ?
+                offset_minutes = ?, brightness_override = ?, priority = ?, controller_id = ?, enabled = ?
             WHERE id = ?
             """,
             (
@@ -222,6 +232,7 @@ async def update_rule(rule_id: int, body: ScheduleRuleCreate) -> dict[str, Any]:
                 body.offset_minutes,
                 body.brightness_override,
                 priority,
+                body.controller_id,
                 1 if body.enabled else 0,
                 rule_id,
             ),

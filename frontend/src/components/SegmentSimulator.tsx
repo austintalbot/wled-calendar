@@ -14,6 +14,7 @@ interface Props {
   label?: string;
   defaultLive?: boolean;
   allowLiveToggle?: boolean;
+  controllerId?: number;
 }
 
 export function SegmentSimulator({
@@ -27,6 +28,7 @@ export function SegmentSimulator({
   label,
   defaultLive = false,
   allowLiveToggle = true,
+  controllerId,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const liveFrameRef = useRef<Uint8Array | null>(null);
@@ -63,7 +65,8 @@ export function SegmentSimulator({
 
     setLiveFailed(false);
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const ws = new WebSocket(`${wsProto}//${window.location.host}/api/controller/live-stream`);
+    const qs = controllerId ? `?controller_id=${controllerId}` : "";
+    const ws = new WebSocket(`${wsProto}//${window.location.host}/api/controller/live-stream${qs}`);
     ws.binaryType = "arraybuffer";
 
     ws.onopen = () => {
@@ -91,7 +94,7 @@ export function SegmentSimulator({
     return () => {
       ws.close();
     };
-  }, [useLive]);
+  }, [useLive, controllerId]);
 
   const canvasWidth = 1600;
   const padX = 10;

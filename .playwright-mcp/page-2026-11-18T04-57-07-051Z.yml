@@ -1,0 +1,964 @@
+- generic [active] [ref=f1e1]:
+  - banner [ref=f1e2]:
+    - navigation [ref=f1e3]:
+      - generic [ref=f1e4]:
+        - link [ref=f1e5] [cursor=pointer]:
+          - /url: /
+          - strong [ref=f1e6]: Pipplee
+        - list [ref=f1e8]:
+          - listitem [ref=f1e9]:
+            - link "Features" [ref=f1e10] [cursor=pointer]:
+              - /url: /features/
+          - listitem [ref=f1e11]:
+            - link "Setup Guide" [ref=f1e12] [cursor=pointer]:
+              - /url: /wled-2d-matrix-setup/
+          - listitem [ref=f1e13]:
+            - link "Guides" [ref=f1e14] [cursor=pointer]:
+              - /url: /guides/
+          - listitem [ref=f1e15]:
+            - link "About" [ref=f1e16] [cursor=pointer]:
+              - /url: /about/
+          - listitem [ref=f1e17]:
+            - link "Pricing" [ref=f1e18] [cursor=pointer]:
+              - /url: /pricing/
+          - listitem [ref=f1e19]:
+            - link "Showcase" [ref=f1e20] [cursor=pointer]:
+              - /url: /showcase/
+          - listitem [ref=f1e21]:
+            - link "Desktop" [ref=f1e22] [cursor=pointer]:
+              - /url: /desktop/
+          - listitem [ref=f1e23]:
+            - link "Studio Beta" [ref=f1e24] [cursor=pointer]:
+              - /url: /studio/
+              - text: Studio
+              - generic [ref=f1e25]: Beta
+          - listitem [ref=f1e26]:
+            - link "Support" [ref=f1e27] [cursor=pointer]:
+              - /url: /contact/
+  - main [ref=f1e28]:
+    - generic [ref=f1e32]:
+      - heading "62 WLED Presets for LED Strips" [level=1] [ref=f1e33]
+      - paragraph [ref=f1e34]: Ready-made looks for every room and season, each with the exact WLED effect, palette, colours, speed and intensity. Every look uses a different effect, so there are no repeats.
+      - generic [ref=f1e35]:
+        - link "Gaming" [ref=f1e36] [cursor=pointer]:
+          - /url: "#gaming"
+        - link "Bedroom" [ref=f1e37] [cursor=pointer]:
+          - /url: "#bedroom"
+        - link "Romantic" [ref=f1e38] [cursor=pointer]:
+          - /url: "#romantic"
+        - link "Christmas" [ref=f1e39] [cursor=pointer]:
+          - /url: "#christmas"
+        - link "Diwali" [ref=f1e40] [cursor=pointer]:
+          - /url: "#diwali"
+        - link "Halloween" [ref=f1e41] [cursor=pointer]:
+          - /url: "#halloween"
+        - link "Party" [ref=f1e42] [cursor=pointer]:
+          - /url: "#party"
+        - link "Fireplace" [ref=f1e43] [cursor=pointer]:
+          - /url: "#fireplace"
+        - link "Rainbow" [ref=f1e44] [cursor=pointer]:
+          - /url: "#rainbow"
+        - link "Ambient" [ref=f1e45] [cursor=pointer]:
+          - /url: "#ambient"
+        - link "Nature" [ref=f1e46] [cursor=pointer]:
+          - /url: "#nature"
+    - generic [ref=f1e49]:
+      - generic [ref=f1e50]:
+        - heading "Skip the slider fiddling" [level=2] [ref=f1e51]
+        - paragraph [ref=f1e52]: "These are the looks in the Pipplee app's strip home. In WLED, set them up by hand from the tables below. In Pipplee, connect your strip and tap a look: it picks the effect and palette by name on your strip's WLED version, sends the colours and speed, and shows a moving preview on every card."
+        - paragraph [ref=f1e53]: Speed and intensity are WLED's 0-255 sliders. "Colours" are the segment's colour slots 1, 2 and 3; "from palette" means the palette supplies the colours.
+      - figure "The strip home, with the season's collection first." [ref=f1e55]:
+        - img "Pipplee strip home with Quick colour, collection chips and Diwali look cards" [ref=f1e56]
+    - generic [ref=f1e59]:
+      - heading "Gaming room presets" [level=2] [ref=f1e60]
+      - paragraph [ref=f1e61]: Fast, saturated motion for a desk or monitor strip.
+      - table [ref=f1e63]:
+        - rowgroup [ref=f1e64]:
+          - row [ref=f1e65]:
+            - columnheader "Look" [ref=f1e66]
+            - columnheader "WLED effect" [ref=f1e67]
+            - columnheader "Palette" [ref=f1e68]
+            - columnheader "Colours" [ref=f1e69]
+            - columnheader "Speed" [ref=f1e70]
+            - columnheader "Intensity" [ref=f1e71]
+        - rowgroup [ref=f1e72]:
+          - row [ref=f1e73]:
+            - cell [ref=f1e74]:
+              - strong [ref=f1e75]: Beat pulse
+            - cell "Bpm" [ref=f1e76]
+            - cell "Party" [ref=f1e77]
+            - cell "from palette" [ref=f1e78]
+            - cell "150" [ref=f1e79]
+            - cell "128" [ref=f1e80]
+          - row [ref=f1e81]:
+            - cell [ref=f1e82]:
+              - strong [ref=f1e83]: RGB sweep
+            - cell "Sinelon Rainbow" [ref=f1e84]
+            - cell "Rainbow" [ref=f1e85]
+            - cell "from palette" [ref=f1e86]
+            - cell "150" [ref=f1e87]
+            - cell "128" [ref=f1e88]
+          - row [ref=f1e89]:
+            - cell [ref=f1e90]:
+              - strong [ref=f1e91]: Neon
+            - cell "Sinelon Dual" [ref=f1e92]
+            - cell "* Colors 1&2" [ref=f1e93]
+            - 'cell "#ff00c8 #00dcff" [ref=f1e94]':
+              - generic "#ff00c8" [ref=f1e95]
+              - generic "#00dcff" [ref=f1e96]
+            - cell "140" [ref=f1e97]
+            - cell "120" [ref=f1e98]
+          - row [ref=f1e99]:
+            - cell [ref=f1e100]:
+              - strong [ref=f1e101]: Cyberpunk
+            - cell "Running Dual" [ref=f1e102]
+            - cell "* Colors Only" [ref=f1e103]
+            - 'cell "#ff00a0 #00c8ff #5a00ff" [ref=f1e104]':
+              - generic "#ff00a0" [ref=f1e105]
+              - generic "#00c8ff" [ref=f1e106]
+              - generic "#5a00ff" [ref=f1e107]
+            - cell "160" [ref=f1e108]
+            - cell "150" [ref=f1e109]
+          - row [ref=f1e110]:
+            - cell [ref=f1e111]:
+              - strong [ref=f1e112]: Scanner
+            - cell "Scanner Dual" [ref=f1e113]
+            - cell "* Color 1" [ref=f1e114]
+            - cell "#ff0028" [ref=f1e115]
+            - cell "180" [ref=f1e117]
+            - cell "200" [ref=f1e118]
+          - row [ref=f1e119]:
+            - cell [ref=f1e120]:
+              - strong [ref=f1e121]: Code rain
+            - cell "Drip" [ref=f1e122]
+            - cell "* Color 1" [ref=f1e123]
+            - cell "#00ff3c" [ref=f1e124]
+            - cell "170" [ref=f1e126]
+            - cell "160" [ref=f1e127]
+    - generic [ref=f1e129]:
+      - heading "Relaxing bedroom presets" [level=2] [ref=f1e130]
+      - paragraph [ref=f1e131]: Slow and dim enough to fall asleep to.
+      - table [ref=f1e133]:
+        - rowgroup [ref=f1e134]:
+          - row [ref=f1e135]:
+            - columnheader "Look" [ref=f1e136]
+            - columnheader "WLED effect" [ref=f1e137]
+            - columnheader "Palette" [ref=f1e138]
+            - columnheader "Colours" [ref=f1e139]
+            - columnheader "Speed" [ref=f1e140]
+            - columnheader "Intensity" [ref=f1e141]
+        - rowgroup [ref=f1e142]:
+          - row [ref=f1e143]:
+            - cell [ref=f1e144]:
+              - strong [ref=f1e145]: Ocean
+            - cell "Pacifica" [ref=f1e146]
+            - cell "Atlantica" [ref=f1e147]
+            - cell "from palette" [ref=f1e148]
+            - cell "128" [ref=f1e149]
+            - cell "128" [ref=f1e150]
+          - row [ref=f1e151]:
+            - cell [ref=f1e152]:
+              - strong [ref=f1e153]: Soft glow
+            - cell "Breathe" [ref=f1e154]
+            - cell "* Color 1" [ref=f1e155]
+            - cell "#ff8c3c" [ref=f1e156]
+            - cell "64" [ref=f1e158]
+            - cell "128" [ref=f1e159]
+          - row [ref=f1e160]:
+            - cell [ref=f1e161]:
+              - strong [ref=f1e162]: Starry night
+            - cell "Twinkle" [ref=f1e163]
+            - cell "* Color 1" [ref=f1e164]
+            - cell "#c8dcff" [ref=f1e165]
+            - cell "60" [ref=f1e167]
+            - cell "128" [ref=f1e168]
+          - row [ref=f1e169]:
+            - cell [ref=f1e170]:
+              - strong [ref=f1e171]: Moonlight
+            - cell "Fade" [ref=f1e172]
+            - cell "* Color 1" [ref=f1e173]
+            - 'cell "#c8d2ff #28285a" [ref=f1e174]':
+              - generic "#c8d2ff" [ref=f1e175]
+              - generic "#28285a" [ref=f1e176]
+            - cell "20" [ref=f1e177]
+            - cell "128" [ref=f1e178]
+          - row [ref=f1e179]:
+            - cell [ref=f1e180]:
+              - strong [ref=f1e181]: Deep sea
+            - cell "Noise 4" [ref=f1e182]
+            - cell "* Colors Only" [ref=f1e183]
+            - 'cell "#000080 #008080 #00ffff" [ref=f1e184]':
+              - generic "#000080" [ref=f1e185]
+              - generic "#008080" [ref=f1e186]
+              - generic "#00ffff" [ref=f1e187]
+            - cell "25" [ref=f1e188]
+            - cell "230" [ref=f1e189]
+    - generic [ref=f1e191]:
+      - heading "Romantic evening presets" [level=2] [ref=f1e192]
+      - paragraph [ref=f1e193]: Warm reds, pinks and candle flicker.
+      - table [ref=f1e195]:
+        - rowgroup [ref=f1e196]:
+          - row [ref=f1e197]:
+            - columnheader "Look" [ref=f1e198]
+            - columnheader "WLED effect" [ref=f1e199]
+            - columnheader "Palette" [ref=f1e200]
+            - columnheader "Colours" [ref=f1e201]
+            - columnheader "Speed" [ref=f1e202]
+            - columnheader "Intensity" [ref=f1e203]
+        - rowgroup [ref=f1e204]:
+          - row [ref=f1e205]:
+            - cell [ref=f1e206]:
+              - strong [ref=f1e207]: Rose glow
+            - cell "Fill Noise" [ref=f1e208]
+            - cell "Light Pink" [ref=f1e209]
+            - cell "from palette" [ref=f1e210]
+            - cell "40" [ref=f1e211]
+            - cell "128" [ref=f1e212]
+          - row [ref=f1e213]:
+            - cell [ref=f1e214]:
+              - strong [ref=f1e215]: Candlelit dinner
+            - cell "Candle" [ref=f1e216]
+            - cell "* Color 1" [ref=f1e217]
+            - cell "#ff6e28" [ref=f1e218]
+            - cell "70" [ref=f1e220]
+            - cell "200" [ref=f1e221]
+          - row [ref=f1e222]:
+            - cell [ref=f1e223]:
+              - strong [ref=f1e224]: Heartbeat
+            - cell "Heartbeat" [ref=f1e225]
+            - cell "* Color 1" [ref=f1e226]
+            - cell "#ff003c" [ref=f1e227]
+            - cell "60" [ref=f1e229]
+            - cell "128" [ref=f1e230]
+          - row [ref=f1e231]:
+            - cell [ref=f1e232]:
+              - strong [ref=f1e233]: Pink & red
+            - cell "Tri Fade" [ref=f1e234]
+            - cell "* Colors Only" [ref=f1e235]
+            - 'cell "#ff0000 #ff008c #ff5aa0" [ref=f1e236]':
+              - generic "#ff0000" [ref=f1e237]
+              - generic "#ff008c" [ref=f1e238]
+              - generic "#ff5aa0" [ref=f1e239]
+            - cell "60" [ref=f1e240]
+            - cell "128" [ref=f1e241]
+          - row [ref=f1e242]:
+            - cell [ref=f1e243]:
+              - strong [ref=f1e244]: Sakura
+            - cell "Dynamic Smooth" [ref=f1e245]
+            - cell "Sakura" [ref=f1e246]
+            - cell "from palette" [ref=f1e247]
+            - cell "50" [ref=f1e248]
+            - cell "128" [ref=f1e249]
+    - generic [ref=f1e251]:
+      - heading "Christmas presets" [level=2] [ref=f1e252]
+      - paragraph [ref=f1e253]: Classic bulb colours, twinkles and candy-cane stripes.
+      - table [ref=f1e255]:
+        - rowgroup [ref=f1e256]:
+          - row [ref=f1e257]:
+            - columnheader "Look" [ref=f1e258]
+            - columnheader "WLED effect" [ref=f1e259]
+            - columnheader "Palette" [ref=f1e260]
+            - columnheader "Colours" [ref=f1e261]
+            - columnheader "Speed" [ref=f1e262]
+            - columnheader "Intensity" [ref=f1e263]
+        - rowgroup [ref=f1e264]:
+          - row [ref=f1e265]:
+            - cell [ref=f1e266]:
+              - strong [ref=f1e267]: Christmas lights
+            - cell "Twinklefox" [ref=f1e268]
+            - cell "C9" [ref=f1e269]
+            - cell "from palette" [ref=f1e270]
+            - cell "128" [ref=f1e271]
+            - cell "128" [ref=f1e272]
+          - row [ref=f1e273]:
+            - cell [ref=f1e274]:
+              - strong [ref=f1e275]: Classic bulbs
+            - cell "Solid Pattern Tri" [ref=f1e276]
+            - cell "* Colors Only" [ref=f1e277]
+            - 'cell "#ff0000 #00c800 #003cff" [ref=f1e278]':
+              - generic "#ff0000" [ref=f1e279]
+              - generic "#00c800" [ref=f1e280]
+              - generic "#003cff" [ref=f1e281]
+            - cell "128" [ref=f1e282]
+            - cell "128" [ref=f1e283]
+          - row [ref=f1e284]:
+            - cell [ref=f1e285]:
+              - strong [ref=f1e286]: Candy cane
+            - cell "Running" [ref=f1e287]
+            - cell "* Color 1" [ref=f1e288]
+            - 'cell "#ff0000 #ffffff" [ref=f1e289]':
+              - generic "#ff0000" [ref=f1e290]
+              - generic "#ffffff" [ref=f1e291]
+            - cell "60" [ref=f1e292]
+            - cell "60" [ref=f1e293]
+          - row [ref=f1e294]:
+            - cell [ref=f1e295]:
+              - strong [ref=f1e296]: Merry twinkle
+            - cell "Twinklecat" [ref=f1e297]
+            - cell "* Colors Only" [ref=f1e298]
+            - 'cell "#ff0000 #00c800 #ffc850" [ref=f1e299]':
+              - generic "#ff0000" [ref=f1e300]
+              - generic "#00c800" [ref=f1e301]
+              - generic "#ffc850" [ref=f1e302]
+            - cell "120" [ref=f1e303]
+            - cell "180" [ref=f1e304]
+          - row [ref=f1e305]:
+            - cell [ref=f1e306]:
+              - strong [ref=f1e307]: Fairy lights
+            - cell "Fairytwinkle" [ref=f1e308]
+            - cell "* Color 1" [ref=f1e309]
+            - cell "#ffb45a" [ref=f1e310]
+            - cell "128" [ref=f1e312]
+            - cell "128" [ref=f1e313]
+          - row [ref=f1e314]:
+            - cell [ref=f1e315]:
+              - strong [ref=f1e316]: Festive chase
+            - cell "Theater" [ref=f1e317]
+            - cell "Jul" [ref=f1e318]
+            - cell "from palette" [ref=f1e319]
+            - cell "100" [ref=f1e320]
+            - cell "128" [ref=f1e321]
+          - row [ref=f1e322]:
+            - cell [ref=f1e323]:
+              - strong [ref=f1e324]: Snowfall
+            - cell "Rain" [ref=f1e325]
+            - cell "* Color 1" [ref=f1e326]
+            - cell "#dcebff" [ref=f1e327]
+            - cell "80" [ref=f1e329]
+            - cell "128" [ref=f1e330]
+    - generic [ref=f1e332]:
+      - heading "Diwali presets" [level=2] [ref=f1e333]
+      - paragraph [ref=f1e334]: Diya warmth, marigold orange and festival sparkle.
+      - table [ref=f1e336]:
+        - rowgroup [ref=f1e337]:
+          - row [ref=f1e338]:
+            - columnheader "Look" [ref=f1e339]
+            - columnheader "WLED effect" [ref=f1e340]
+            - columnheader "Palette" [ref=f1e341]
+            - columnheader "Colours" [ref=f1e342]
+            - columnheader "Speed" [ref=f1e343]
+            - columnheader "Intensity" [ref=f1e344]
+        - rowgroup [ref=f1e345]:
+          - row [ref=f1e346]:
+            - cell [ref=f1e347]:
+              - strong [ref=f1e348]: Diya lamps
+            - cell "Fairy" [ref=f1e349]
+            - cell "* Color 1" [ref=f1e350]
+            - cell "#ff8c14" [ref=f1e351]
+            - cell "90" [ref=f1e353]
+            - cell "128" [ref=f1e354]
+          - row [ref=f1e355]:
+            - cell [ref=f1e356]:
+              - strong [ref=f1e357]: Diwali sparkle
+            - cell "Sparkle" [ref=f1e358]
+            - cell "* Color 1" [ref=f1e359]
+            - cell "#ffbe28" [ref=f1e360]
+            - cell "150" [ref=f1e362]
+            - cell "128" [ref=f1e363]
+          - row [ref=f1e364]:
+            - cell [ref=f1e365]:
+              - strong [ref=f1e366]: Rangoli
+            - cell "Colortwinkles" [ref=f1e367]
+            - cell "* Colors Only" [ref=f1e368]
+            - 'cell "#ff008c #ff7800 #00c850" [ref=f1e369]':
+              - generic "#ff008c" [ref=f1e370]
+              - generic "#ff7800" [ref=f1e371]
+              - generic "#00c850" [ref=f1e372]
+            - cell "110" [ref=f1e373]
+            - cell "170" [ref=f1e374]
+          - row [ref=f1e375]:
+            - cell [ref=f1e376]:
+              - strong [ref=f1e377]: Sky lanterns
+            - cell "Twinkleup" [ref=f1e378]
+            - cell "* Colors Only" [ref=f1e379]
+            - 'cell "#ffaa28 #ff5a00 #ffdc78" [ref=f1e380]':
+              - generic "#ffaa28" [ref=f1e381]
+              - generic "#ff5a00" [ref=f1e382]
+              - generic "#ffdc78" [ref=f1e383]
+            - cell "80" [ref=f1e384]
+            - cell "150" [ref=f1e385]
+          - row [ref=f1e386]:
+            - cell [ref=f1e387]:
+              - strong [ref=f1e388]: Marigold
+            - cell "Chase 3" [ref=f1e389]
+            - cell "* Colors Only" [ref=f1e390]
+            - 'cell "#ff8c00 #ffd200 #c81e00" [ref=f1e391]':
+              - generic "#ff8c00" [ref=f1e392]
+              - generic "#ffd200" [ref=f1e393]
+              - generic "#c81e00" [ref=f1e394]
+            - cell "100" [ref=f1e395]
+            - cell "120" [ref=f1e396]
+          - row [ref=f1e397]:
+            - cell [ref=f1e398]:
+              - strong [ref=f1e399]: Diwali fireworks
+            - cell "Fireworks Starburst" [ref=f1e400]
+            - cell "* Colors Only" [ref=f1e401]
+            - 'cell "#ffc83c #ff3c00 #ffffff" [ref=f1e402]':
+              - generic "#ffc83c" [ref=f1e403]
+              - generic "#ff3c00" [ref=f1e404]
+              - generic "#ffffff" [ref=f1e405]
+            - cell "128" [ref=f1e406]
+            - cell "150" [ref=f1e407]
+    - generic [ref=f1e409]:
+      - heading "Halloween presets" [level=2] [ref=f1e410]
+      - paragraph [ref=f1e411]: Pumpkin orange, potion purple and glowing eyes.
+      - table [ref=f1e413]:
+        - rowgroup [ref=f1e414]:
+          - row [ref=f1e415]:
+            - columnheader "Look" [ref=f1e416]
+            - columnheader "WLED effect" [ref=f1e417]
+            - columnheader "Palette" [ref=f1e418]
+            - columnheader "Colours" [ref=f1e419]
+            - columnheader "Speed" [ref=f1e420]
+            - columnheader "Intensity" [ref=f1e421]
+        - rowgroup [ref=f1e422]:
+          - row [ref=f1e423]:
+            - cell [ref=f1e424]:
+              - strong [ref=f1e425]: Pumpkin glow
+            - cell "Fire Flicker" [ref=f1e426]
+            - cell "* Color 1" [ref=f1e427]
+            - cell "#ff5000" [ref=f1e428]
+            - cell "100" [ref=f1e430]
+            - cell "160" [ref=f1e431]
+          - row [ref=f1e432]:
+            - cell [ref=f1e433]:
+              - strong [ref=f1e434]: Witching hour
+            - cell "Plasma" [ref=f1e435]
+            - cell "* Colors Only" [ref=f1e436]
+            - 'cell "#400080 #ff00ff #00ffff" [ref=f1e437]':
+              - generic "#400080" [ref=f1e438]
+              - generic "#ff00ff" [ref=f1e439]
+              - generic "#00ffff" [ref=f1e440]
+            - cell "90" [ref=f1e441]
+            - cell "128" [ref=f1e442]
+          - row [ref=f1e443]:
+            - cell [ref=f1e444]:
+              - strong [ref=f1e445]: Spooky eyes
+            - cell "Halloween Eyes" [ref=f1e446]
+            - cell "* Color 1" [ref=f1e447]
+            - cell "#ff0000" [ref=f1e448]
+            - cell "128" [ref=f1e450]
+            - cell "128" [ref=f1e451]
+          - row [ref=f1e452]:
+            - cell [ref=f1e453]:
+              - strong [ref=f1e454]: Potion
+            - cell "Oscillate" [ref=f1e455]
+            - cell "* Colors Only" [ref=f1e456]
+            - 'cell "#ff5a00 #7800c8 #3cff00" [ref=f1e457]':
+              - generic "#ff5a00" [ref=f1e458]
+              - generic "#7800c8" [ref=f1e459]
+              - generic "#3cff00" [ref=f1e460]
+            - cell "90" [ref=f1e461]
+            - cell "128" [ref=f1e462]
+          - row [ref=f1e463]:
+            - cell [ref=f1e464]:
+              - strong [ref=f1e465]: Ghosts
+            - cell "Dissolve" [ref=f1e466]
+            - cell "* Colors Only" [ref=f1e467]
+            - 'cell "#b4dcff #7800c8 #28003c" [ref=f1e468]':
+              - generic "#b4dcff" [ref=f1e469]
+              - generic "#7800c8" [ref=f1e470]
+              - generic "#28003c" [ref=f1e471]
+            - cell "90" [ref=f1e472]
+            - cell "110" [ref=f1e473]
+    - generic [ref=f1e475]:
+      - heading "Party lights presets" [level=2] [ref=f1e476]
+      - paragraph [ref=f1e477]: Juggles, fireworks and pops for a crowd.
+      - table [ref=f1e479]:
+        - rowgroup [ref=f1e480]:
+          - row [ref=f1e481]:
+            - columnheader "Look" [ref=f1e482]
+            - columnheader "WLED effect" [ref=f1e483]
+            - columnheader "Palette" [ref=f1e484]
+            - columnheader "Colours" [ref=f1e485]
+            - columnheader "Speed" [ref=f1e486]
+            - columnheader "Intensity" [ref=f1e487]
+        - rowgroup [ref=f1e488]:
+          - row [ref=f1e489]:
+            - cell [ref=f1e490]:
+              - strong [ref=f1e491]: Party mix
+            - cell "Juggle" [ref=f1e492]
+            - cell "Party" [ref=f1e493]
+            - cell "from palette" [ref=f1e494]
+            - cell "170" [ref=f1e495]
+            - cell "128" [ref=f1e496]
+          - row [ref=f1e497]:
+            - cell [ref=f1e498]:
+              - strong [ref=f1e499]: Fireworks
+            - cell "Fireworks" [ref=f1e500]
+            - cell "Party" [ref=f1e501]
+            - cell "from palette" [ref=f1e502]
+            - cell "128" [ref=f1e503]
+            - cell "128" [ref=f1e504]
+          - row [ref=f1e505]:
+            - cell [ref=f1e506]:
+              - strong [ref=f1e507]: Popcorn
+            - cell "Popcorn" [ref=f1e508]
+            - cell "Party" [ref=f1e509]
+            - cell "from palette" [ref=f1e510]
+            - cell "128" [ref=f1e511]
+            - cell "128" [ref=f1e512]
+          - row [ref=f1e513]:
+            - cell [ref=f1e514]:
+              - strong [ref=f1e515]: Disco
+            - cell "Dancing Shadows" [ref=f1e516]
+            - cell "Party" [ref=f1e517]
+            - cell "from palette" [ref=f1e518]
+            - cell "160" [ref=f1e519]
+            - cell "160" [ref=f1e520]
+          - row [ref=f1e521]:
+            - cell [ref=f1e522]:
+              - strong [ref=f1e523]: Ripples
+            - cell "Ripple" [ref=f1e524]
+            - cell "Party" [ref=f1e525]
+            - cell "from palette" [ref=f1e526]
+            - cell "128" [ref=f1e527]
+            - cell "128" [ref=f1e528]
+          - row [ref=f1e529]:
+            - cell [ref=f1e530]:
+              - strong [ref=f1e531]: New Year
+            - cell "Fireworks 1D" [ref=f1e532]
+            - cell "Party" [ref=f1e533]
+            - cell "from palette" [ref=f1e534]
+            - cell "128" [ref=f1e535]
+            - cell "128" [ref=f1e536]
+    - generic [ref=f1e538]:
+      - heading "Fireplace presets" [level=2] [ref=f1e539]
+      - paragraph [ref=f1e540]: Fire and embers for a cosy corner.
+      - table [ref=f1e542]:
+        - rowgroup [ref=f1e543]:
+          - row [ref=f1e544]:
+            - columnheader "Look" [ref=f1e545]
+            - columnheader "WLED effect" [ref=f1e546]
+            - columnheader "Palette" [ref=f1e547]
+            - columnheader "Colours" [ref=f1e548]
+            - columnheader "Speed" [ref=f1e549]
+            - columnheader "Intensity" [ref=f1e550]
+        - rowgroup [ref=f1e551]:
+          - row [ref=f1e552]:
+            - cell [ref=f1e553]:
+              - strong [ref=f1e554]: Candlelight
+            - cell "Candle Multi" [ref=f1e555]
+            - cell "* Color 1" [ref=f1e556]
+            - cell "#ff7814" [ref=f1e557]
+            - cell "96" [ref=f1e559]
+            - cell "128" [ref=f1e560]
+          - row [ref=f1e561]:
+            - cell [ref=f1e562]:
+              - strong [ref=f1e563]: Fire
+            - cell "Fire 2012" [ref=f1e564]
+            - cell "Fire" [ref=f1e565]
+            - cell "from palette" [ref=f1e566]
+            - cell "140" [ref=f1e567]
+            - cell "128" [ref=f1e568]
+          - row [ref=f1e569]:
+            - cell [ref=f1e570]:
+              - strong [ref=f1e571]: Campfire
+            - cell "PS Fire 1D" [ref=f1e572]
+            - cell "Fire" [ref=f1e573]
+            - cell "from palette" [ref=f1e574]
+            - cell "150" [ref=f1e575]
+            - cell "128" [ref=f1e576]
+          - row [ref=f1e577]:
+            - cell [ref=f1e578]:
+              - strong [ref=f1e579]: Glowing embers
+            - cell "Noise 3" [ref=f1e580]
+            - cell "Fire" [ref=f1e581]
+            - cell "from palette" [ref=f1e582]
+            - cell "30" [ref=f1e583]
+            - cell "128" [ref=f1e584]
+          - row [ref=f1e585]:
+            - cell [ref=f1e586]:
+              - strong [ref=f1e587]: Cosy hearth
+            - cell "Noise 1" [ref=f1e588]
+            - cell "* Colors Only" [ref=f1e589]
+            - 'cell "#ff7814 #ff3c00 #ffaa3c" [ref=f1e590]':
+              - generic "#ff7814" [ref=f1e591]
+              - generic "#ff3c00" [ref=f1e592]
+              - generic "#ffaa3c" [ref=f1e593]
+            - cell "60" [ref=f1e594]
+            - cell "128" [ref=f1e595]
+    - generic [ref=f1e597]:
+      - heading "Rainbow presets" [level=2] [ref=f1e598]
+      - paragraph [ref=f1e599]: Every way WLED draws a rainbow, without repeats.
+      - table [ref=f1e601]:
+        - rowgroup [ref=f1e602]:
+          - row [ref=f1e603]:
+            - columnheader "Look" [ref=f1e604]
+            - columnheader "WLED effect" [ref=f1e605]
+            - columnheader "Palette" [ref=f1e606]
+            - columnheader "Colours" [ref=f1e607]
+            - columnheader "Speed" [ref=f1e608]
+            - columnheader "Intensity" [ref=f1e609]
+        - rowgroup [ref=f1e610]:
+          - row [ref=f1e611]:
+            - cell [ref=f1e612]:
+              - strong [ref=f1e613]: Rainbow
+            - cell "Rainbow" [ref=f1e614]
+            - cell "Rainbow" [ref=f1e615]
+            - cell "from palette" [ref=f1e616]
+            - cell "160" [ref=f1e617]
+            - cell "128" [ref=f1e618]
+          - row [ref=f1e619]:
+            - cell [ref=f1e620]:
+              - strong [ref=f1e621]: Rainbow chase
+            - cell "Chase Rainbow" [ref=f1e622]
+            - cell "Rainbow" [ref=f1e623]
+            - cell "from palette" [ref=f1e624]
+            - cell "170" [ref=f1e625]
+            - cell "128" [ref=f1e626]
+          - row [ref=f1e627]:
+            - cell [ref=f1e628]:
+              - strong [ref=f1e629]: Rainbow glitter
+            - cell "Glitter" [ref=f1e630]
+            - cell "Rainbow" [ref=f1e631]
+            - cell "from palette" [ref=f1e632]
+            - cell "128" [ref=f1e633]
+            - cell "128" [ref=f1e634]
+          - row [ref=f1e635]:
+            - cell [ref=f1e636]:
+              - strong [ref=f1e637]: Rainbow bands
+            - cell "Palette" [ref=f1e638]
+            - cell "Rainbow Bands" [ref=f1e639]
+            - cell "from palette" [ref=f1e640]
+            - cell "60" [ref=f1e641]
+            - cell "128" [ref=f1e642]
+          - row [ref=f1e643]:
+            - cell [ref=f1e644]:
+              - strong [ref=f1e645]: Pride
+            - cell "Pride 2015" [ref=f1e646]
+            - cell "Rainbow" [ref=f1e647]
+            - cell "from palette" [ref=f1e648]
+            - cell "128" [ref=f1e649]
+            - cell "128" [ref=f1e650]
+    - generic [ref=f1e652]:
+      - heading "Minimalist ambient presets" [level=2] [ref=f1e653]
+      - paragraph [ref=f1e654]: Calm single colours and slow gradients.
+      - table [ref=f1e656]:
+        - rowgroup [ref=f1e657]:
+          - row [ref=f1e658]:
+            - columnheader "Look" [ref=f1e659]
+            - columnheader "WLED effect" [ref=f1e660]
+            - columnheader "Palette" [ref=f1e661]
+            - columnheader "Colours" [ref=f1e662]
+            - columnheader "Speed" [ref=f1e663]
+            - columnheader "Intensity" [ref=f1e664]
+        - rowgroup [ref=f1e665]:
+          - row [ref=f1e666]:
+            - cell [ref=f1e667]:
+              - strong [ref=f1e668]: Warm white
+            - cell "Solid" [ref=f1e669]
+            - cell "* Color 1" [ref=f1e670]
+            - cell "#ffb46e" [ref=f1e671]
+            - cell "128" [ref=f1e673]
+            - cell "128" [ref=f1e674]
+          - row [ref=f1e675]:
+            - cell [ref=f1e676]:
+              - strong [ref=f1e677]: Soft gradient
+            - cell "Gradient" [ref=f1e678]
+            - cell "* Colors 1&2" [ref=f1e679]
+            - 'cell "#ff8c3c #2db4b4" [ref=f1e680]':
+              - generic "#ff8c3c" [ref=f1e681]
+              - generic "#2db4b4" [ref=f1e682]
+            - cell "10" [ref=f1e683]
+            - cell "128" [ref=f1e684]
+          - row [ref=f1e685]:
+            - cell [ref=f1e686]:
+              - strong [ref=f1e687]: Pastel flow
+            - cell "Flow" [ref=f1e688]
+            - cell "Pastel" [ref=f1e689]
+            - cell "from palette" [ref=f1e690]
+            - cell "20" [ref=f1e691]
+            - cell "128" [ref=f1e692]
+          - row [ref=f1e693]:
+            - cell [ref=f1e694]:
+              - strong [ref=f1e695]: Calm waves
+            - cell "Sine" [ref=f1e696]
+            - cell "* Color 1" [ref=f1e697]
+            - cell "#28c8b4" [ref=f1e698]
+            - cell "30" [ref=f1e700]
+            - cell "128" [ref=f1e701]
+          - row [ref=f1e702]:
+            - cell [ref=f1e703]:
+              - strong [ref=f1e704]: Colour drift
+            - cell "Colorloop" [ref=f1e705]
+            - cell "Rainbow" [ref=f1e706]
+            - cell "from palette" [ref=f1e707]
+            - cell "40" [ref=f1e708]
+            - cell "128" [ref=f1e709]
+          - row [ref=f1e710]:
+            - cell [ref=f1e711]:
+              - strong [ref=f1e712]: Lava lamp
+            - cell "Blends" [ref=f1e713]
+            - cell "Lava" [ref=f1e714]
+            - cell "from palette" [ref=f1e715]
+            - cell "50" [ref=f1e716]
+            - cell "128" [ref=f1e717]
+    - generic [ref=f1e719]:
+      - heading "Nature presets" [level=2] [ref=f1e720]
+      - paragraph [ref=f1e721]: Aurora, sunset, lake, forest and fireflies.
+      - table [ref=f1e723]:
+        - rowgroup [ref=f1e724]:
+          - row [ref=f1e725]:
+            - columnheader "Look" [ref=f1e726]
+            - columnheader "WLED effect" [ref=f1e727]
+            - columnheader "Palette" [ref=f1e728]
+            - columnheader "Colours" [ref=f1e729]
+            - columnheader "Speed" [ref=f1e730]
+            - columnheader "Intensity" [ref=f1e731]
+        - rowgroup [ref=f1e732]:
+          - row [ref=f1e733]:
+            - cell [ref=f1e734]:
+              - strong [ref=f1e735]: Aurora
+            - cell "Aurora" [ref=f1e736]
+            - cell "Aurora" [ref=f1e737]
+            - cell "from palette" [ref=f1e738]
+            - cell "128" [ref=f1e739]
+            - cell "128" [ref=f1e740]
+          - row [ref=f1e741]:
+            - cell [ref=f1e742]:
+              - strong [ref=f1e743]: Sunset
+            - cell "Colorwaves" [ref=f1e744]
+            - cell "Sunset" [ref=f1e745]
+            - cell "from palette" [ref=f1e746]
+            - cell "80" [ref=f1e747]
+            - cell "128" [ref=f1e748]
+          - row [ref=f1e749]:
+            - cell [ref=f1e750]:
+              - strong [ref=f1e751]: Lake
+            - cell "Lake" [ref=f1e752]
+            - cell "Ocean" [ref=f1e753]
+            - cell "from palette" [ref=f1e754]
+            - cell "128" [ref=f1e755]
+            - cell "128" [ref=f1e756]
+          - row [ref=f1e757]:
+            - cell [ref=f1e758]:
+              - strong [ref=f1e759]: Forest
+            - cell "Noise 2" [ref=f1e760]
+            - cell "Forest" [ref=f1e761]
+            - cell "from palette" [ref=f1e762]
+            - cell "60" [ref=f1e763]
+            - cell "128" [ref=f1e764]
+          - row [ref=f1e765]:
+            - cell [ref=f1e766]:
+              - strong [ref=f1e767]: Lightning
+            - cell "Lightning" [ref=f1e768]
+            - cell "* Color 1" [ref=f1e769]
+            - cell "#c8d2ff" [ref=f1e770]
+            - cell "128" [ref=f1e772]
+            - cell "128" [ref=f1e773]
+          - row [ref=f1e774]:
+            - cell [ref=f1e775]:
+              - strong [ref=f1e776]: Fireflies
+            - cell "Chunchun" [ref=f1e777]
+            - cell "* Color 1" [ref=f1e778]
+            - cell "#c8ff50" [ref=f1e779]
+            - cell "60" [ref=f1e781]
+            - cell "128" [ref=f1e782]
+    - generic [ref=f1e784]:
+      - heading "Frequently asked questions" [level=2] [ref=f1e785]
+      - generic [ref=f1e788]:
+        - generic [ref=f1e789]:
+          - heading [level=3] [ref=f1e790]:
+            - button "How do I use these settings in WLED?" [expanded] [ref=f1e791] [cursor=pointer]
+          - generic "How do I use these settings in WLED?" [ref=f1e792]: "In WLED's own UI, pick the effect by name, pick the palette, set the colour slots (1, 2 and 3) to the colours shown, and set the speed and intensity sliders. Then save it as a preset. Or connect your strip in Pipplee and tap the look: it sends all of this for you."
+        - heading [level=3] [ref=f1e795]:
+          - button "What does the * Colors Only palette do?" [ref=f1e796] [cursor=pointer]
+        - heading [level=3] [ref=f1e798]:
+          - button "Why does an effect look different on my strip?" [ref=f1e799] [cursor=pointer]
+    - generic [ref=f1e801]:
+      - heading "Play any of these in one tap" [level=2] [ref=f1e802]
+      - paragraph [ref=f1e803]: Pipplee is free on Android, iPhone, Mac and Windows. Looks are free on strips.
+      - generic [ref=f1e804]:
+        - link " Google Play" [ref=f1e805] [cursor=pointer]:
+          - /url: https://play.google.com/store/apps/details?id=com.breakpoint.pipplee
+          - generic [ref=f1e806]: 
+          - text: Google Play
+        - link " App Store" [ref=f1e807] [cursor=pointer]:
+          - /url: https://apps.apple.com/in/app/pipplee-wled-2d/id6740536171
+          - generic [ref=f1e808]: 
+          - text: App Store
+      - paragraph [ref=f1e809]:
+        - link "WLED strip app" [ref=f1e810] [cursor=pointer]:
+          - /url: /wled-led-strip-app/
+        - text: ·
+        - link "Christmas lights" [ref=f1e811] [cursor=pointer]:
+          - /url: /wled-christmas-lights/
+        - text: ·
+        - link "Music sync" [ref=f1e812] [cursor=pointer]:
+          - /url: /wled-music-sync/
+    - generic [ref=f1e814]:
+      - generic [ref=f1e815]:
+        - generic [ref=f1e816]:
+          - heading "Quick Links" [level=6] [ref=f1e817]
+          - list [ref=f1e818]:
+            - listitem [ref=f1e819]:
+              - link "LED Matrix App" [ref=f1e820] [cursor=pointer]:
+                - /url: /led-matrix-app/
+            - listitem [ref=f1e821]:
+              - link "WLED LED Strip App" [ref=f1e822] [cursor=pointer]:
+                - /url: /wled-led-strip-app/
+            - listitem [ref=f1e823]:
+              - link "WLED Presets" [ref=f1e824] [cursor=pointer]:
+                - /url: /wled-presets/
+            - listitem [ref=f1e825]:
+              - link "Pipplee Desktop" [ref=f1e826] [cursor=pointer]:
+                - /url: /desktop/
+            - listitem [ref=f1e827]:
+              - link "Pipplee Studio" [ref=f1e828] [cursor=pointer]:
+                - /url: /studio/
+            - listitem [ref=f1e829]:
+              - link "All Guides" [ref=f1e830] [cursor=pointer]:
+                - /url: /guides/
+            - listitem [ref=f1e831]:
+              - link "WLED 2D Matrix Setup" [ref=f1e832] [cursor=pointer]:
+                - /url: /wled-2d-matrix-setup/
+            - listitem [ref=f1e833]:
+              - link "WLED GIF Player" [ref=f1e834] [cursor=pointer]:
+                - /url: /features/wled-gif/
+            - listitem [ref=f1e835]:
+              - link "Pixel Art Converter" [ref=f1e836] [cursor=pointer]:
+                - /url: /wled-pixel-art-converter/
+            - listitem [ref=f1e837]:
+              - link "Pricing" [ref=f1e838] [cursor=pointer]:
+                - /url: /pricing/
+            - listitem [ref=f1e839]:
+              - link "Showcase" [ref=f1e840] [cursor=pointer]:
+                - /url: /showcase/
+        - generic [ref=f1e841]:
+          - heading "Features" [level=6] [ref=f1e842]
+          - list [ref=f1e843]:
+            - listitem [ref=f1e844]:
+              - link "Animations" [ref=f1e845] [cursor=pointer]:
+                - /url: /features/animations/
+            - listitem [ref=f1e846]:
+              - link "AI Animations" [ref=f1e847] [cursor=pointer]:
+                - /url: /features/ai-animations/
+            - listitem [ref=f1e848]:
+              - link "Pixel Art" [ref=f1e849] [cursor=pointer]:
+                - /url: /features/pixel-art/
+            - listitem [ref=f1e850]:
+              - link "Games" [ref=f1e851] [cursor=pointer]:
+                - /url: /features/games/
+            - listitem [ref=f1e852]:
+              - link "Sound Reactive" [ref=f1e853] [cursor=pointer]:
+                - /url: /features/audio-reactive/
+            - listitem [ref=f1e854]:
+              - link "Strip Music Sync" [ref=f1e855] [cursor=pointer]:
+                - /url: /wled-music-sync/
+            - listitem [ref=f1e856]:
+              - link "Christmas Lights" [ref=f1e857] [cursor=pointer]:
+                - /url: /wled-christmas-lights/
+            - listitem [ref=f1e858]:
+              - link "Text Animation" [ref=f1e859] [cursor=pointer]:
+                - /url: /wled-scrolling-text/
+            - listitem [ref=f1e860]:
+              - link "View All →" [ref=f1e861] [cursor=pointer]:
+                - /url: /features/
+        - generic [ref=f1e862]:
+          - heading "Free Tools" [level=6] [ref=f1e863]
+          - list [ref=f1e864]:
+            - listitem [ref=f1e865]:
+              - link " Pixel Art Editor" [ref=f1e866] [cursor=pointer]:
+                - /url: /tools/pixel-art-editor/
+                - generic [ref=f1e867]: 
+                - text: Pixel Art Editor
+            - listitem [ref=f1e868]:
+              - link " ledmap.json Generator" [ref=f1e869] [cursor=pointer]:
+                - /url: /tools/wled-ledmap-generator/
+                - generic [ref=f1e870]: 
+                - text: ledmap.json Generator
+        - generic [ref=f1e871]:
+          - heading "Connect" [level=6] [ref=f1e872]
+          - generic [ref=f1e873]:
+            - link "Facebook" [ref=f1e874] [cursor=pointer]:
+              - /url: https://www.facebook.com/profile.php?id=61576315896266
+              - generic [ref=f1e875]: 
+            - link "YouTube" [ref=f1e876] [cursor=pointer]:
+              - /url: https://www.youtube.com/@PippleeApp
+              - generic [ref=f1e877]: 
+            - link "Discord" [ref=f1e878] [cursor=pointer]:
+              - /url: https://discord.gg/UjEtK6WSy3
+              - generic [ref=f1e879]: 
+            - link "Instagram" [ref=f1e880] [cursor=pointer]:
+              - /url: https://instagram.com/_pippleeapp
+              - generic [ref=f1e881]: 
+          - heading "Get the App" [level=6] [ref=f1e882]
+          - generic [ref=f1e883]:
+            - link " Google Play" [ref=f1e884] [cursor=pointer]:
+              - /url: https://play.google.com/store/apps/details?id=com.breakpoint.pipplee
+              - generic [ref=f1e885]: 
+              - text: Google Play
+            - link " App Store" [ref=f1e886] [cursor=pointer]:
+              - /url: https://apps.apple.com/in/app/pipplee-wled-2d/id6740536171
+              - generic [ref=f1e887]: 
+              - text: App Store
+            - link " Desktop" [ref=f1e888] [cursor=pointer]:
+              - /url: /desktop/
+              - generic [ref=f1e889]: 
+              - text: Desktop
+            - link " Studio (beta)" [ref=f1e890] [cursor=pointer]:
+              - /url: /studio/
+              - generic [ref=f1e891]: 
+              - text: Studio (beta)
+      - generic [ref=f1e892]:
+        - heading "More from Pipplee" [level=6] [ref=f1e893]
+        - generic [ref=f1e894]:
+          - link "WLED Clock" [ref=f1e895] [cursor=pointer]:
+            - /url: /features/clock/
+          - link "Scoreboard" [ref=f1e896] [cursor=pointer]:
+            - /url: /features/scoreboard/
+          - link "Countdown Timer" [ref=f1e897] [cursor=pointer]:
+            - /url: /features/timer/
+          - link "Motion Toys" [ref=f1e898] [cursor=pointer]:
+            - /url: /features/motion-toys/
+          - link "Pixel Pet" [ref=f1e899] [cursor=pointer]:
+            - /url: /features/pixel-pet/
+          - link "Focus Tree" [ref=f1e900] [cursor=pointer]:
+            - /url: /features/focus-tree/
+          - link "Live Mirror" [ref=f1e901] [cursor=pointer]:
+            - /url: /features/live-mirror/
+          - link "Album Art" [ref=f1e902] [cursor=pointer]:
+            - /url: /features/now-playing/
+          - link "Siri & Shortcuts" [ref=f1e903] [cursor=pointer]:
+            - /url: /features/shortcuts/
+          - link "Integrations" [ref=f1e904] [cursor=pointer]:
+            - /url: /features/integrations/
+          - link "Weather" [ref=f1e905] [cursor=pointer]:
+            - /url: /integrations/weather/
+          - link "Live Sports" [ref=f1e906] [cursor=pointer]:
+            - /url: /integrations/sports/
+          - link "Stock Ticker" [ref=f1e907] [cursor=pointer]:
+            - /url: /integrations/stock/
+          - link "PhonePe" [ref=f1e908] [cursor=pointer]:
+            - /url: /integrations/phonepe/
+          - link "Device API" [ref=f1e909] [cursor=pointer]:
+            - /url: /integrations/api/
+          - link "Desktop API" [ref=f1e910] [cursor=pointer]:
+            - /url: /desktop/api/
+          - link "Studio Remote Control" [ref=f1e911] [cursor=pointer]:
+            - /url: /studio/remote-control/
+          - link "LED Signage" [ref=f1e912] [cursor=pointer]:
+            - /url: /signage/
+          - link "Partner Program" [ref=f1e913] [cursor=pointer]:
+            - /url: /partners/
+          - link "WLED 16 Guide" [ref=f1e914] [cursor=pointer]:
+            - /url: /wled-16/
+          - link "ledmap Guide" [ref=f1e915] [cursor=pointer]:
+            - /url: /wled-ledmap-guide/
+          - link "Buy LED Matrix (India)" [ref=f1e916] [cursor=pointer]:
+            - /url: /buy-led-matrix-india/
+          - link "vs WLED Pixel Forge" [ref=f1e917] [cursor=pointer]:
+            - /url: /alternatives/wled-pixel-forge/
+          - link "vs iPixel Color" [ref=f1e918] [cursor=pointer]:
+            - /url: /alternatives/ipixel-color/
+      - separator [ref=f1e919]
+      - generic [ref=f1e920]:
+        - paragraph [ref=f1e921]: © 2026 Pipplee WLED 2D. All rights reserved.
+        - generic [ref=f1e922]:
+          - link "Terms" [ref=f1e923] [cursor=pointer]:
+            - /url: /terms/
+          - link "Privacy" [ref=f1e924] [cursor=pointer]:
+            - /url: /privacy/
+          - link "Refund" [ref=f1e925] [cursor=pointer]:
+            - /url: /refund/

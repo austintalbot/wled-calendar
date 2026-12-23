@@ -17,7 +17,7 @@ from backend.config import settings
 from backend.db import init_db
 from backend.routers import controller, effects, feeds, google_oauth, schedule
 from backend.scheduler import start_scheduler, stop_scheduler
-from backend.wled_client import sync_controller_profile
+from backend.wled_client import sync_all_controllers
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Initialize SQLite, sync WLED controller profile if reachable, and run scheduler."""
     init_db()
     try:
-        await sync_controller_profile()
+        await sync_all_controllers()
     except Exception as exc:
         logger.warning("WLED controller not reachable on startup: %s", exc)
     start_scheduler()

@@ -1,6 +1,30 @@
 import { useEffect, useState } from "react";
-import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Clock, Play, Plus, Sparkles, Sun, Sunrise, Sunset, Trash2, X } from "lucide-react";
-import { api, ControllerProfile, DayScheduleSummary, EffectRecord, ScheduleRuleRecord } from "../api";
+import {
+  Calendar as CalendarIcon,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  ExternalLink,
+  Link2,
+  Play,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Sunrise,
+  Sunset,
+  Trash2,
+  X,
+} from "lucide-react";
+import {
+  api,
+  buildGoogleCalendarTemplateUrl,
+  ControllerProfile,
+  DayScheduleSummary,
+  EffectRecord,
+  ScheduleRuleRecord,
+} from "../api";
+import { GoogleCalendarPanel } from "../components/GoogleCalendarPanel";
 import { SegmentSimulator } from "../components/SegmentSimulator";
 import { matchesThemeFilter, ThemeFilterBar } from "../components/ThemeFilterBar";
 
@@ -8,6 +32,8 @@ interface Props {
   effects: EffectRecord[];
   profile: ControllerProfile | null;
   onRefreshEffects: () => void;
+  initialOpenGoogleModal?: boolean;
+  onConsumeGoogleModal?: () => void;
 }
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -24,7 +50,7 @@ function formatRuleTrigger(r: ScheduleRuleRecord): string {
   return `${base} ${r.offset_minutes > 0 ? `+${r.offset_minutes}` : r.offset_minutes}m`;
 }
 
-export function CalendarPage({ effects, profile }: Props) {
+export function CalendarPage({ effects, profile, initialOpenGoogleModal, onConsumeGoogleModal }: Props) {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
@@ -40,6 +66,9 @@ export function CalendarPage({ effects, profile }: Props) {
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
   const [showRuleModal, setShowRuleModal] = useState(false);
+  const [showGoogleModal, setShowGoogleModal] = useState(false);
+  const [mappingEventId, setMappingEventId] = useState<number | null>(null);
+  const [mappingEffectId, setMappingEffectId] = useState<number>(0);
   const [newRuleType, setNewRuleType] = useState<"date_range" | "day_of_week" | "holiday" | "default">("date_range");
   const [ruleStartDate, setRuleStartDate] = useState("");
   const [ruleEndDate, setRuleEndDate] = useState("");
@@ -68,17 +97,28 @@ export function CalendarPage({ effects, profile }: Props) {
     if (effects.length > 0) {
       if (selectedEffectId === 0) setSelectedEffectId(effects[0].id);
       if (ruleEffectId === 0) setRuleEffectId(effects[0].id);
+      if (mappingEffectId === 0) setMappingEffectId(effects[0].id);
     }
   }, [effects]);
 
   useEffect(() => {
-    if (!showRuleModal) return;
+    if (initialOpenGoogleModal) {
+      setShowGoogleModal(true);
+      onConsumeGoogleModal?.();
+    }
+  }, [initialOpenGoogleModal]);
+
+  useEffect(() => {
+    if (!showRuleModal && !showGoogleModal) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowRuleModal(false);
+      if (e.key === "Escape") {
+        setShowRuleModal(false);
+        setShowGoogleModal(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [showRuleModal]);
+  }, [showRuleModal, showGoogleModal]);
 
   const prevMonth = () => {
     if (month === 1) {
@@ -108,7 +148,7 @@ export function CalendarPage({ effects, profile }: Props) {
     if (!selectedDay || !selectedEffectId) return;
     setBusy(true);
     try {
-      await api.createRule({
+      const res = await api.createRule({
         rule_type: "date",
         start_date: selectedDay.date,
         effect_id: selectedEffectId,
@@ -116,7 +156,47 @@ export function CalendarPage({ effects, profile }: Props) {
         trigger_time: triggerType === "fixed_time" ? triggerTime : null,
         offset_minutes: offsetMinutes,
       });
-      setBanner(`Scheduled effect for ${selectedDay.date}`);
+      setBanner(
+        res.google_synced
+          ? `Scheduled effect for ${selectedDay.date} (synced to Google Calendar).`
+          : `Scheduled effect for ${selectedDay.date}.`
+      );
+      await loadMonth();
+    } catch (e: any) {
+      setBanner(`Error: ${e.message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSyncCalendars = async () => {
+    setBusy(true);
+    try {
+      const res = await api.syncAllFeeds();
+      await loadMonth();
+      if (res.errors.length > 0) {
+        setBanner(
+          `Synced ${res.feeds_synced} feed(s) (${res.matched_events}/${res.synced_events} matched); ${res.errors.length} error(s).`
+        );
+      } else {
+        setBanner(
+          `Synced ${res.feeds_synced} calendar(s): ${res.synced_events} events (${res.matched_events} matched to effects).`
+        );
+      }
+    } catch (e: any) {
+      setBanner(`Error syncing calendars: ${e.message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleQuickMapEvent = async (feedId: number, summary: string, effectId: number) => {
+    if (!effectId) return;
+    setBusy(true);
+    try {
+      const res = await api.mapFeedKeyword(feedId, summary, effectId);
+      setMappingEventId(null);
+      setBanner(`Mapped "${summary}" (${res.matched_events}/${res.total_events} events matched).`);
       await loadMonth();
     } catch (e: any) {
       setBanner(`Error: ${e.message}`);
@@ -206,7 +286,24 @@ export function CalendarPage({ effects, profile }: Props) {
           <CalendarIcon className="h-6 w-6 text-sky-400" />
           <h2 className="text-xl font-semibold">{monthLabel}</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={handleSyncCalendars}
+            className="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 disabled:opacity-50"
+            title="Sync all connected Google Calendar / ICS feeds"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 text-sky-400 ${busy ? "animate-spin" : ""}`} /> Sync Calendars
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowGoogleModal(true)}
+            className="flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20"
+          >
+            <CalendarPlus className="h-3.5 w-3.5" /> Google Calendar
+          </button>
+          <div className="h-5 w-px bg-slate-800 mx-0.5 hidden sm:block" />
           <button
             onClick={prevMonth}
             aria-label="Previous month"
@@ -407,15 +504,63 @@ export function CalendarPage({ effects, profile }: Props) {
                 {(selectedDay.all_day_events.length > 0 || selectedDay.timed_events.length > 0) && (
                   <div className="space-y-2">
                     <div className="text-xs font-medium text-slate-300">Google Calendar / ICS Events</div>
-                    {[...selectedDay.all_day_events, ...selectedDay.timed_events].map((ev) => (
-                      <div key={ev.id} className="rounded-lg border border-slate-800 bg-slate-950/50 p-2.5 text-xs">
-                        <div className="font-medium text-slate-200">{ev.summary}</div>
-                        <div className="mt-0.5 text-slate-400">
-                          {ev.is_all_day ? "All day" : new Date(ev.start_dt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-                          {ev.matched_effect_name ? ` → ${ev.matched_effect_name}` : " (unmatched)"}
+                    {[...selectedDay.all_day_events, ...selectedDay.timed_events].map((ev) => {
+                      const isMapping = mappingEventId === ev.id;
+                      return (
+                        <div key={ev.id} className="rounded-lg border border-slate-800 bg-slate-950/50 p-2.5 text-xs space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-medium text-slate-200 truncate">{ev.summary}</div>
+                              <div className="mt-0.5 text-slate-400">
+                                {ev.is_all_day
+                                  ? "All day"
+                                  : new Date(ev.start_dt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                                {ev.matched_effect_name ? (
+                                  <span className="text-emerald-300"> → {ev.matched_effect_name}</span>
+                                ) : (
+                                  <span className="text-amber-300"> (unmatched)</span>
+                                )}
+                              </div>
+                            </div>
+                            {effects.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setMappingEventId(isMapping ? null : ev.id);
+                                  setMappingEffectId(ev.matched_effect_id || effects[0].id);
+                                }}
+                                className="shrink-0 flex items-center gap-1 rounded-md bg-slate-800 px-2 py-1 text-[11px] text-sky-300 hover:bg-slate-700"
+                              >
+                                <Link2 className="h-3 w-3" /> {ev.matched_effect_id ? "Remap" : "Map"}
+                              </button>
+                            )}
+                          </div>
+                          {isMapping && (
+                            <div className="flex items-center gap-1.5 pt-1 border-t border-slate-800">
+                              <select
+                                value={mappingEffectId}
+                                onChange={(e) => setMappingEffectId(Number(e.target.value))}
+                                className="flex-1 min-w-0 rounded-md border border-slate-700 bg-slate-900 px-2 py-1 text-xs"
+                              >
+                                {effects.map((eff) => (
+                                  <option key={eff.id} value={eff.id}>
+                                    {eff.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleQuickMapEvent(ev.feed_id, ev.summary, mappingEffectId)}
+                                className="rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-medium text-slate-950 hover:bg-emerald-400"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 )}
 
@@ -493,16 +638,33 @@ export function CalendarPage({ effects, profile }: Props) {
                         )}
                       </div>
 
-                      <button
-                        disabled={busy || !activeDayEffectId}
-                        onClick={() => {
-                          if (activeDayEffectId !== selectedEffectId) setSelectedEffectId(activeDayEffectId);
-                          handleAssignDate();
-                        }}
-                        className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
-                      >
-                        <Plus className="h-4 w-4" /> Save Date Override
-                      </button>
+                      <div className="flex gap-2">
+                        <button
+                          disabled={busy || !activeDayEffectId}
+                          onClick={() => {
+                            if (activeDayEffectId !== selectedEffectId) setSelectedEffectId(activeDayEffectId);
+                            handleAssignDate();
+                          }}
+                          className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-medium text-slate-950 hover:bg-emerald-400 disabled:opacity-50"
+                        >
+                          <Plus className="h-4 w-4" /> Save Date Override
+                        </button>
+                        {(() => {
+                          const eff = effects.find((e) => e.id === activeDayEffectId);
+                          if (!eff) return null;
+                          return (
+                            <a
+                              href={buildGoogleCalendarTemplateUrl(eff.name, selectedDay.date)}
+                              target="_blank"
+                              rel="noreferrer"
+                              title="Open pre-filled event in Google Calendar"
+                              className="flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-slate-300 hover:bg-slate-800 hover:text-sky-300"
+                            >
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          );
+                        })()}
+                      </div>
                     </>
                     );
                   })()}
@@ -543,6 +705,11 @@ export function CalendarPage({ effects, profile }: Props) {
                         ) : (
                           <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] text-emerald-300">
                             Active
+                          </span>
+                        )}
+                        {r.google_event_id && (
+                          <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] text-sky-300">
+                            Google
                           </span>
                         )}
                       </div>
@@ -763,6 +930,36 @@ export function CalendarPage({ effects, profile }: Props) {
                 Save Rule
               </button>
             </div>
+          </div>
+        </div>
+      )}
+      {showGoogleModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Google Calendar Integration"
+          onClick={() => setShowGoogleModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-6 space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="flex items-center gap-2">
+                <CalendarPlus className="h-5 w-5 text-sky-400" />
+                <h3 className="text-lg font-semibold">Google Calendar & ICS Feeds</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowGoogleModal(false)}
+                aria-label="Close modal"
+                className="text-slate-400 hover:text-white"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <GoogleCalendarPanel effects={effects} onChanged={() => loadMonth().catch(console.error)} />
           </div>
         </div>
       )}

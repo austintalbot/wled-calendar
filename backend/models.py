@@ -25,8 +25,9 @@ class SegmentSpec(BaseModel):
 
 
 class ControllerProfile(BaseModel):
-    """Cached hardware and capability profile of the target WLED controller."""
+    """Cached hardware and capability profile of a target WLED controller."""
 
+    id: int = 1
     host: str
     name: str = "WLED"
     version: str = "unknown"
@@ -41,7 +42,18 @@ class ControllerProfile(BaseModel):
     fx_data: list[str] = Field(default_factory=list)
     palettes: list[str] = Field(default_factory=list)
     palette_colors: dict[str, list[Any]] = Field(default_factory=dict)
+    enabled: bool = True
+    is_default: bool = False
     last_synced_at: str | None = None
+
+
+class ControllerCreate(BaseModel):
+    """Payload to register a new WLED controller."""
+
+    host: str = Field(..., min_length=1, max_length=255)
+    name: str = Field(default="WLED", min_length=1, max_length=120)
+    enabled: bool = True
+    is_default: bool = False
 
 
 class EffectCreate(BaseModel):
@@ -100,6 +112,7 @@ class ScheduleRuleCreate(BaseModel):
     offset_minutes: int = 0
     brightness_override: int | None = Field(default=None, ge=1, le=255)
     priority: int | None = None
+    controller_id: int | None = None
     enabled: bool = True
 
 
@@ -204,9 +217,12 @@ class DayScheduleSummary(BaseModel):
 
 
 class ControllerSettingsUpdate(BaseModel):
-    """Update controller host or geo coordinates."""
+    """Update controller host, name, flags, or geo coordinates."""
 
     host: str | None = None
+    name: str | None = None
     latitude: float | None = Field(default=None, ge=-90.0, le=90.0)
     longitude: float | None = Field(default=None, ge=-180.0, le=180.0)
     timezone: str | None = None
+    enabled: bool | None = None
+    is_default: bool | None = None
